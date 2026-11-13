@@ -1,28 +1,43 @@
+# AI+ family block for openspec/config.yaml (A13). A product's own config.yaml starts from this file
+# and adds its own context lines below the family ones; the family lines are kept word for word, so a
+# later family update can be compared with `diff`. Source: aiplus-platform devkit/openspec/.
 schema: spec-driven
 
 context: |
-  Language: English
-  All artifacts must be written in English.
+  This repo is an AI+ building block (family prefix aiplus-). The family's shared base lives in the
+  aiplus-platform repo: the principles (deployed here as .claude/rules/aiplus-principles.md), the
+  standard of an installed block (platform/building-block.md), the contracts (indexed in
+  platform/README.md, folders in platform/contracts/), the registries and the shared kits. A shared behaviour is a contract plus
+  test vectors; where a stack has two or more consumers the base also ships the code (kit/<stack>/),
+  and a product uses it instead of writing its own. A generic piece the base lacks is built in
+  aiplus-platform on a branch, not in the product (its CONTRIBUTING.md).
+  Language: artifacts are English. The client's domain words stay Hungarian, unsuffixed, and a quote
+  of the owner or of existing Hungarian text is verbatim. Person-facing product text comes from the
+  product's catalogues (C12), never from an artifact.
+  Never: a client name, a price or a commitment in a public repo; the banned claims of principle 15
+  („anonimizált", „100%", „GDPR-tanúsított / -megfelelő / -kompatibilis", „nem megy ki adat",
+  „a hangot nem mentjük").
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+# Per-artifact rules: the family's, then the product's own.
+rules:
+  proposal:
+    - "Adversarial review: before the change is presented as ready, a separate agent that did not draft it reviews every artifact against the real code and tries to break the design (personal data or a secret leaving unmasked, bypasses, races, permissions, wrong assumptions about clients or about the owner's decisions). Its findings are folded into the artifacts, and proposal.md ends with a '## Adversarial review' section naming the reviewed draft commit, the date and what changed because of it. A change with no security or data-flow impact may say so there instead, with the reason."
+    - "Prior art: name the family contract (the index in aiplus-platform platform/README.md), the base's kit module or the sibling product's implementation this change builds on, or say none exists and where you searched."
+    - "If the change needs a generic piece the base lacks (licence, updates, installer, secrets, release, real-data check, Hungarian IDs, MCP framing, catalogue, diagnostics), build it in aiplus-platform first, or give the one-line reason it stays local."
+    - "Quote every owner decision the change rests on verbatim, with its date."
+    - "If the change adopts or changes a family contract, name the contract and its version, and say whether the contract itself must change first (in aiplus-platform)."
+  specs:
+    - "A requirement that a family contract already covers points at the contract instead of restating it."
+  design:
+    - "Every decision heading (### D1 …) cites its source in its own section: [REQ: <requirement>], [DEC: <decision, e.g. umbrella #328 or a decision-log date>] or [NO-SOURCE: <why there is none>]. The family gate refuses an uncited one (kit/gate, check citations)."
+    - "Every new name comes from C14 (platform/contracts/naming/tools/derive.py); every new port from the C8 registry; every new exit code from the C11 registry, added there first."
+    - "List every host the change makes the product contact (egress), or say it adds none."
+    - "Data at rest: where it lives, who can read it, how long it is kept, and whether it can hold personal data."
+  tasks:
+    - "Every implementation task carries a [REQ: <requirement name>] tag."
+    - "A task that adopts a family contract ends by running that contract's checker (platform/tools/conformance.sh or the contract's tools/) and records the result."
+    - "Tasks are grouped under numbered headings (## N. Title), one group per fresh headless run of the family apply-cycle (devkit/apply-cycle, umbrella #404/#405); a group a model can finish in one sitting, with its own tests."
+    - "A group heading ends with its model tag where the default (Sonnet) is not right: [glm] for bulk and mechanical work, [opus] for design-heavy, security or hard logic (umbrella #386 ladder)."
+    - "A group that does not simply follow the one before it says so in an HTML comment under its heading: <!-- depends: 1, 3 --> or <!-- depends: none -->."
+    - "No [?] task and no [confirm] tag at apply: planning settles every decision first (corpus, decisions, research; #403/#404). The apply-cycle refuses a change that still has one."
