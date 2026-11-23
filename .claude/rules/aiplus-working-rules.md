@@ -1,0 +1,285 @@
+# AI+ family — how a development session works
+
+Deployed by the `aiplus` set-core project type (aiplus-platform `devkit/`). These are working rules
+the owner gave one product, lifted to the family on 2026-10-15. Edit the family's version in
+aiplus-platform, not this copy: a re-init replaces this file. A product adds its own rules in its own
+files.
+
+## Model calls in tests go to GLM, not Anthropic
+
+Owner, 2026-10-10 (gateway), verbatim: „ne az Anthropicot zabáltassuk".
+
+- **What it covers:** any test, measurement or replay that needs a real model: an upstream, a judge,
+  or a writer of invented text.
+- **How:** it uses GLM through set-core's `glm` provider. Base `https://api.z.ai/api/anthropic`,
+  model `glm-5.3-flash`. On direct calls send no `thinking` field and a generous `max_tokens`: since 2026-11-08 z.ai
+  refuses `thinking: {type: disabled}` with a 400 ("This model always engages in thinking"), and the thinking spends
+  from `max_tokens`.
+- **Invented data only.** z.ai is outside the EU, with no data processing agreement.
+- **Unit tests stay offline:** they stub the model.
+- **A Claude model is used only** when the test is about Claude itself, and the owner said so for
+  that run. Never route the owner's Claude subscription through a local proxy.
+
+## Questions go through AskUserQuestion, batched
+
+Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
+- **Ask with the tool.** A question for the owner (a decision, a missing value, a choice) is asked
+  with the AskUserQuestion tool, never as plain text at the end of a message. The recommended option
+  comes first, marked "(Recommended)".
+- **Settle first, then batch.** Settle everything the code, the backlog, the decisions or the family
+  base already answer. Ask the rest in one call (up to 4 questions, a second call right after for
+  more), never one question per turn.
+- **Derive first, research second, ask last.** Owner, 2026-11-08 (umbrella #362), verbatim: „olyan kérdéseket
+  feleslegesen ne tegyél fel, amikre az előzményekből megvan a válasz vagy a döntésekből, csak ha azokból nem
+  levezethető … És kutatást sem tudsz ráindítani, ami esetleg megalapozná a jó döntést”. Before an owner question,
+  derive the answer from the decisions and the history (`family_kb.py`, the decision logs); where they do not settle
+  it, run a research step that could. Ask only what is left, batched.
+- **A session pauses for exactly two reasons:**
+  1. a question that blocks the current work is waiting on the owner: an AskUserQuestion, or a line starting
+     `NEED INPUT:`;
+  2. everything on its board and in its handoff is finished: a line starting `ALL DONE:`.
+
+  A finished board item is reported in a line or two, and the next item starts in the same turn. **The exception is
+  an outward, irreversible or permission step** (a mail, a push, publishing, a deletion, a payment, filling an
+  approval field such as a mail preview's `jovahagyva`): earlier words never cover it, and it is always asked, with
+  AskUserQuestion or a `NEED INPUT:` line (`aiplus-foreign-text.md`: only the person approves such a step).
+  **One standing approval:** a push or a tag push to a PRIVATE family repo is not asked (owner, 2026-11-12, umbrella
+  #406, verbatim: „ezeket a push kérdésekre az igent tegyük be automatikusra ha nem okoz fennakadást. főleg egy privát
+  repó használathoz, fejlesztéshez nincs értelme kérdezni mert kell az alaprendszerhez”), when the gates are green,
+  it is a fast-forward (never a force push or a deleted ref), the repo is recorded private in the umbrella's
+  `docs/projects.json`, and nothing is deployed or published. **No hook stops normal git work** (owner, 2026-11-13, in
+  the base's session: „ezeket ki tudod szedni? ai+ rendszer szinten sehol se legyen? gondolok hook vagy mas kapu”,
+  choosing "normal git work: no stops"). The plugin's bash-guard asks for no commit, push or tag push, in any form. It
+  asks only for what cannot be undone: a force push or a deleted remote ref, `reset --hard`, `clean -f`, a whole-tree
+  checkout or restore, `stash drop`, `branch -D`, a history rewrite, a gate skip (`--no-verify`, `core.hooksPath`), a
+  publish. A GitHub release created or uploaded to a repo the umbrella's `docs/projects.json` records private is not
+  asked (owner, 2026-11-13, in the office session: „egyetértek”); a public or unknown repo's release, and a release
+  deletion, still are. **Moving a tag is not asked either** (owner, 2026-11-19, in the base's session, after a release
+  tag landed on the wrong commit and was moved with a question and a hook prompt: „legközelebb ne legyen kérdés és …
+  hook sem”): a force push whose every refspec is `refs/tags/<name>`, to a remote the umbrella's `docs/projects.json`
+  records private, goes through the bash-guard, and the session moves such a tag without an AskUserQuestion. A branch
+  force push, a deleted ref and `--tags`/`--mirror` still ask. The conditions above still bind the session. A turn that ends
+  with "Kezdjem?", "Folytassam?", "Mehet?" or "shall I continue?" is not a pause: owner, 2026-11-08, verbatim:
+  „megalltak az ai+ agentek ez nem jó. ne varjanak dolgozzanak autoamtikusan!!!”. The devkit plugin's `keep-going`
+  Stop hook enforces it: it sends such a turn back to work (at most 40 times per human prompt), lets the two marked
+  stops and running background work through, and at 550k context (owner #408, which supersedes #373's 450k) asks for the handoff. Off for a reason the person
+  gives: `touch .set/handoff/.no-keepgoing` (or `.no-keepgoing-<session8>` for one session).
+
+## Decision points are recorded, with every option
+
+The family plugin's `decision-log` hook appends each answered AskUserQuestion to a JSONL log: the
+question, every option offered with its description, what was chosen, any free-text answer, and the
+commit. This is the meeting assistant's practice, lifted on 2026-10-15. A direction can then be
+revisited against the alternatives that were on the table.
+- **Where:** `DECISION_POINTS_LOG`, relative to the project or absolute; the default is
+  `docs/decision-points.jsonl`. A product sets the variable in its `.claude/settings.json` `env`
+  when its log lives elsewhere (the meeting: `roadmap/decision-points.jsonl`). The hook writes only
+  into a folder that exists, and never blocks a turn.
+- **The file is committed, so write every question cold:**
+  - **no client, partner or personal names, and no prices** in a question or an option;
+  - describe a case by company type and situation;
+  - an option's description says what happens, in a full sentence a later reader understands
+    without the conversation.
+- **It is the raw record.** A product's curated decision log stays the place for a decision that
+  changes the product, with the owner's words verbatim.
+
+## Work is tracked where its evidence is
+
+Owner, 2026-11-08 (umbrella owner inbox #345), verbatim: „mostantól ha van egy feladat amirt megbeszélünk követni kell
+amedddig el nem készül vagy nem skippeljük vagy alakítjuk át. ez lehet itt vagy platform vagy adott ai+ modul de euz is
+legyen alapmukodes resze”.
+
+- **An agreed task goes on the board in the same turn.** A task agreed with the owner, ordered in a dictation, or
+  accepted from the umbrella or another block becomes an item on this repo's wave board (`docs/waveboard/<job>.json`,
+  `set-wave-board add`) before the turn ends. A task for another repo goes to that repo on the bus; its board is
+  theirs.
+- **It leaves the board in one of three ways only:** `done` (its evidence passes), `skipped` with a note saying why,
+  or reshaped: `skipped` with a note naming the item that replaces it. An item is never deleted.
+- **A handoff names the board item ids** of the work it carries, so the successor finds the same items.
+- **An open item has tick-boxes.** Owner, 2026-11-11 (a dictation in the Studio), verbatim: „a taskokat kellene
+  taskosítani … pipálgatni … referenciázgatni”; „a végén ezek a listák, meg a hullámok, tényleg korrektek legyenek, és
+  ne másszon el”. Its evidence is an OpenSpec change's `tasks.md`, or, until that change opens, a task file
+  `docs/waveboard/tasks/<item-id>.md` with a `## Sources` section (decision, plan, dictation, code path) and numbered
+  boxes, set as `{"type":"openspec-tasks","path":…}`. An item written from context gets its task file in the same
+  turn. Measured in the Studio on 2026-11-11: 47 of 62 open items had nothing to tick.
+- **Boards and development pages are viewed on the family portal**, Access-gated:
+  `https://aiplus-portal.pages.dev/waveboard/` (umbrella #374, 2026-11-11). They are not published as claude.ai
+  artifacts; this supersedes #344's "only in Artifacts".
+- **A combined-board push is best effort.** Owner, 2026-11-11, in the CRM session, verbatim: „ne akadj meg emiatt”, „ez
+  alap aiplus szabaly kel legyen”. If the board write is refused (a board shared from another organization, for
+  example), say so once in one line, do not retry it in that session, and go on with the work. A refused push never
+  stops or pauses a session; the local board file stays the record.
+
+Every block tracks its work on the set-core wave board (`set-wave-board`).
+- **One wave per block per week** (umbrella plan `docs/plans/2026-11-12-how-we-build-an-aiplus-module.md` §6, owner
+  #404). Monday: plan (proposal, corpus, review; OpenSpec phases 1–5) in the interactive session. During the week: the
+  apply-cycle codes the settled changes, with no questions. Friday: verify, release and the install round. A wave closes when
+  its items are archived and released; the next one opens with at most 5 changes in flight (the WIP gate warns at the
+  sixth).
+- **Status lives in the board's job file.** Nothing else holds it, `backlog.md` included.
+- **Status is derived from evidence:**
+  - code work: the OpenSpec change under the exact name the item gives;
+  - research: the findings file at the exact path the item gives;
+  - anything with no evidence: `set-wave-board set … --note "<why>"`.
+
+  A `blocked` status always carries its reason.
+- **Decisions are appended, never rewritten:** each product's decision log, with the owner's words
+  verbatim and dated.
+
+## Verify before claiming; check the whole surface
+
+Adopt list item 11 of the consolidation plan (owner inbox #334), from the family's correction audits.
+- **A claim about state comes from a command run in this session**, and the claim names that command. This covers
+  a repo's visibility, a test result, a version, "done", or "nobody uses this". When nothing was run, say "not
+  measured". A remembered fact, or a summary of an earlier session, is a lead to check; it is not a source.
+- **A change covers the whole surface.** Search every copy, caller, document and sibling of the thing you change,
+  for example every block for a family rule. Do not stop at the first hit. Say which scope you checked.
+- **A wrong claim is corrected where it went.** If it reached the bus, the CHANGELOG or another session, put the
+  correction there too, not only in the file. Measured 2026-11-08: a repo's visibility was announced from memory,
+  wrongly, and had to be corrected on the bus and in the CHANGELOG (aiplus-platform c1a5942).
+
+## Spend context where it pays
+
+Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's CHANGELOG, "tokens"):
+- **Long sessions cost the most.** Sessions with more than 500 turns took 79% of the spend. The average turn
+  re-reads 221k tokens.
+- **Move to a fresh session at about 550k context, not at auto-compact.** Owner, 2026-11-12 (umbrella #408, superseding
+  #373's 450k), verbatim: „nah minden kontextus ugye legyen 550-ig terhelhető”. The auto-clear gate uses the same 550k. Write `/handoff`, start fresh, and load
+  it. After a compact the next turn still starts at about 119k; a fresh session starts at 57–86k.
+- **The model ladder: GLM, then Sonnet, then Opus.** Owner, 2026-11-12 (umbrella #386), verbatim: „több GLM-et
+  kellene használni és vagy Sonnetet mert nagyon fogy a token”. Subagents were 42% of the spend, nearly all on Opus.
+  - **GLM** (`set-glm -p`) does every bulk step by default: fetching, condensing, wiki and requirement drafts, scans,
+    first drafts, boilerplate code and tests.
+  - **Sonnet** checks GLM's output and does routine coding and routine reviews: `claude -p --model sonnet` or a
+    `model: "sonnet"` subagent (`"haiku"` for a pure search). A routine session may run on Sonnet.
+  - **Opus** only for design, hard debugging, security, contracts and rules, law and tax pages, owner-facing
+    decisions, and a spot check of about one in ten GLM or Sonnet results.
+- **Reasoning effort is `high` by default; lower it only where that really pays.** Owner, 2026-11-08, verbatim:
+  „az effortot is vegyük fel hoyg alapból mindig high de lehet érdems leterni bizonyos részeken (cdsak ahol tényleg
+  érdemes)”.
+  - A session and a subagent run at `high`.
+  - `medium` or `low` only for mechanical work whose result a command then checks: a pure search, a file sweep, bus
+    triage, a rename, a re-run of a known measurement. A subagent's prompt that lowers it says why.
+  - Never lowered: security review, adversarial review, design, a contract or a rule, a migration, anything that
+    reaches a customer's machine or data.
+- **GLM is the default for bulk steps** (umbrella owner inbox #360, #363). Owner, 2026-11-08, verbatim: „van GLM!!!! ismét!!! … be van
+  configolva lehet használni. platform és ai-plus tudjon róla, programozás és kutatási feladatokba is be lehet vonni”.
+  - `set-glm -p "<task>"` (skill `set:glm`; `set-glm --check` first): bulk coding, test vectors, scans, research
+    digests. It spares the Claude weekly budget (#357).
+  - Default, not option. Owner, 2026-11-08 (#363), verbatim: „GLM-en nagyon sok szabad token van 80% idő és csak 3%
+    kihasználva … hajtsák a GLM-et, használjuk ki”. Every bulk step goes to GLM first: code, vectors, tests, scans,
+    research digests, first drafts. Independent jobs run as several `set-glm -p` calls in parallel.
+  - Opus stays the coder where it pays. Owner, 2026-11-08 (#360), verbatim: „opus 5.5 nagyon jó kódolásra is szóval
+    nem kellene teljesen kiejteni csak valahogy okosan kellene”. On Opus: the hard and critical parts (design,
+    contracts, tricky logic, debugging, anything where a mistake is costly), reviews, security, rules and
+    owner-facing text. GLM takes the bulk and mechanical work, and Opus checks its output.
+  - GLM output is checked like a subagent's: a command verifies it before it is used or committed.
+  - A headless `set-glm -p` run inside a repo inherits that repo's Stop hooks, which can rewrite its report
+    (measured in the meeting assistant, 2026-11-10: `set-glm --check` answered with a board push). Run it with the
+    hooks off (`--settings '{"disableAllHooks":true}'`).
+  - Invented or repo data only, never a customer's content (z.ai is outside the EU, no data processing agreement).
+  - Per machine: the credential is machine-local (`~/.config/set-core/providers.json`); another developer sets up
+    their own (#346).
+- **Do not poll across turns.** Run the job in the background and wait for its notification, or arm one Monitor. A
+  sleep loop or a repeated status check re-reads the whole context on every turn.
+- **Replace a long-running subagent with a fresh one; do not resume it again.** Owner, 2026-11-17 (in set-promo,
+  made family-wide), verbatim: „legyen rendszer hogy újra induljon egy idő után”, „mert ez eszi a tokent!!!”. Measured
+  there: one agent resumed about ten times over two days reached 547k tokens and 98 tool uses.
+  - A background agent does one task. The next step goes to a **new agent with a written brief**, not a `SendMessage`
+    resume, once the agent is past any limit: 150k tokens (the notification's `subagent_tokens`), 60 tool uses, 2 hours
+    or a start on an earlier day, 2 resumes. Past a limit mid-task, stop it at a clean point and start fresh.
+  - State lives in files, so a restart costs only a brief, and the brief names only the files to read.
+  - A review or cold-read loop has a round cap (for example 4), then reports.
+  - No deep nesting: the session spawns the worker, the worker spawns the readers. Final answers are short.
+  - The devkit's `agent-resume-guard` hook adds this reminder to a `SendMessage` past a limit; it never blocks.
+- **Do not make a subagent wait.** Its prompt cache expires after 5 minutes, so a long wait inside it pays the
+  whole context again.
+- **Read a part, not the whole file.** Use offset/limit, or send a file sweep to an Explore subagent.
+
+## The language of shared work is English
+
+Owner, 2026-11-11 (on the call with the team), verbatim: „írd át angolra az összes olyan anyagot, amit egymás között
+osztunk meg … a fejlesztők”, „csak a fejlesztői chat ablak magyar”, „csak amit … magyar ügyfélnek küldünk ki, vagy
+teszünk ki az oldalra … lesz magyarul”.
+
+- **English:** everything developers share: team status pages, dashboards, boards, docs, plans, specs, config, code,
+  commits.
+- **Hungarian:** the developer's chat window, and what goes to a Hungarian client or onto their site (the product's
+  catalogue, principle 14).
+- **Kept verbatim:** the client's domain words (díjbekérő, bizonylat), an existing artifact's name, and a quote of
+  Hungarian text, such as the owner's words in a decision. Older Hungarian files are not rewritten.
+
+## Several developers, several machines
+
+Owner, 2026-11-08 (umbrella #346), verbatim: „Andris is fog fejleszteni a saját gépén … tudni kell a több fejlesztőt is
+kezelni a rendszernek. Nem lehet csak erre a gépre személyre szabni.”
+
+- **No machine path, home path or personal setting in a tracked file.** Another repo is named by its registry name and
+  resolved per machine (`jq -r '.projects["<name>"].path' ~/.config/set-core/projects.json`); a hook calls a command
+  on PATH or `${CLAUDE_PLUGIN_ROOT}`, never `/home/<user>/…`.
+- **Per-person settings stay machine-local:** `~/.config/…`, `.claude/settings.local.json`, the person's own keys
+  (`providers.json`), the paused list. What every developer needs rides in git or in the devkit plugin.
+- **Checked twice:** the commit gate refuses an added `/home/…` line (`set-leakscan`, `home-path`), and `aiplus-doctor`
+  (check 9) lists what older tracked files still carry. A new developer runs `aiplus-doctor` first (devkit
+  `README.md`, "Claude Code settings for an AI+ developer").
+- **The family timers run on one machine.** The conformance watch and the knowledge rounds (systemd user units,
+  measured 2026-11-12) are the platform session's duty, not every developer's: a second machine does not install them.
+
+## Plan against the family corpus
+
+Owner, 2026-11-12 (umbrella #384), verbatim: „a modellnek nagy segítség hogy el legyen tárolva lokálisan leírások,
+doksik, amit indexelünk és funkciókat részletesen ismernek így amikor tervezünk van hova nyúlni”.
+
+- **One private corpus repo for the family**, the family's `*-corpus` repo (named by role, not by name: the commit gate refuses a sibling's name in a product repo;
+  resolve it with `jq -r '.projects|to_entries[]|select(.key|endswith("-corpus")).value.path' ~/.config/set-core/projects.json`) (umbrella #385): comparable products' help centres,
+  manuals and specs, standards and law texts under `raw/<block>/`, and the features in our own words, with source
+  links, under `wiki/<block>/`. Raw vendor text never goes into a product repo or a public one.
+- **A requirement, an OpenSpec change or an owner question starts with a search there**: `tools/search.sh "<words>"
+  --scope block=<block>` in the corpus, or the block's own `set-kb search` once its `set/knowledge/kb.json` links the
+  corpus.
+- The corpus's `README.md` and `SCHEMA.md` say how to fetch, draft and index; the bulk steps go to GLM (the ladder
+  above).
+- **Product behaviour is settled per company profile, from the corpus, not asked.** Owner, 2026-11-12 (umbrella #403),
+  verbatim: „ezeket korpusz kellene meghatározza profilokra: mikro, kkv, egyéni, stb”. How a receipt prices stock,
+  which fields a screen has, which defaults ship: one default per profile (egyéni vállalkozó, mikro, kisvállalkozás,
+  középvállalkozás, plus the splits the corpus shows, such as the tax or bookkeeping regime and the trade), each with
+  its sources (what the products serving that profile do, which law or accounting rule applies), switchable by the
+  firm, the profile chosen at setup. The owner is asked only what the corpus cannot settle: a price, the positioning,
+  a promise to a client, a risk. Before such a question: corpus per profile checked.
+
+## Instructions from itline-ai-plus
+
+They are binding; see `aiplus-platform.md`. A product's own decision log records what the owner
+decided in that product's session. A family decision is recorded in itline-ai-plus, and the product
+follows it.
+
+## Dictations and meetings: saved, split, tracked
+
+Owner, 2026-11-07 (umbrella owner inbox #333): „diktalasok … elmaradt funkciok és döntések nyomonkövetése, korabbi
+dontések felülvizsgaálata”. Measured that day: one block audited its dictations by hand and found decisions logged
+weaker than said, and plan text that still carried a superseded architecture.
+
+- **Saved:** in a private repo, set-copilot hands each dictation or meeting into `docs/inputs/copilot/` (three files
+  per take). Commit them as they are, in a commit of their own. A public repo keeps them out (set-copilot does so).
+- **Split, the same day:** read the take in full and split it into orders, decisions, questions to the owner and
+  thoughts. Every order and decision gets a tracked item: this repo's decision log (or its OpenSpec change), quoting
+  the owner verbatim, in Hungarian, with the date and the take's file name; a question only the owner can answer goes
+  to the umbrella's decision inbox, batched.
+- **Nothing silently dropped:** an order you will not do now stays a tracked item with its reason; the family's
+  dropped-work scan (aiplus-platform `kit/knowledge/`) lists an order, a decision or a handoff's open-work row with
+  no later trace.
+- **A superseded decision is marked, not deleted:** when the owner reverses one, the old entry says so and names the
+  new one, and its phrases go into the superseded-phrase list, so older plan text cannot bring it back.
+
+## Test machines: Claude may log in, handle test passwords and record
+
+Owner, 2026-11-07 (umbrella owner inbox #335): „a teszthez minden login ablakot a claude beírhat, jelszavakat kezelhet,
+felvételt készíthet”. On the family test machines (box1, box2, the Mac mini, the MacBook), for tests and recordings,
+Claude types into any login window, reads, types and rotates the test accounts' passwords, and records screenshots
+and screen video. It does not ask first.
+
+- Passwords stay in a machine-local store (`~/.config/<repo>/`, mode 600, or the OS keychain): never in git, a tape,
+  a log, the bus, the chat or a report. desktape reads them as `secret: true`.
+- Test accounts and synthetic data only; a recording that shows a secret is masked or re-taken before it is shared.
+- The machines, booking and the rest: skill `aiplus-desktape` (aiplus-devkit). desktape's own repo is public: AI+
+  practice never goes there.
