@@ -11,18 +11,7 @@
     "aiplus-devkit@aiplus-devkit": true
   },
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "set-hook-skill",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
+    "UserPromptSubmit": [],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -31,16 +20,6 @@
             "type": "command",
             "command": "aiplus-hook-leakscan",
             "timeout": 300
-          }
-        ]
-      },
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "set-hook-activity",
-            "timeout": 5
           }
         ]
       },
@@ -61,11 +40,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "set-hook-stop",
-            "timeout": 5
-          },
-          {
-            "type": "command",
             "command": "set-hook-waveboard",
             "timeout": 15
           },
@@ -73,6 +47,30 @@
             "type": "command",
             "command": "set-hook-wait-detect",
             "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-reinject-clear.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-arm.mjs\"",
+            "timeout": 10
           }
         ]
       }
