@@ -1,4 +1,15 @@
 {
+  "extraKnownMarketplaces": {
+    "aiplus-devkit": {
+      "source": {
+        "source": "github",
+        "repo": "itlinekft/aiplus-platform"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aiplus-devkit@aiplus-devkit": true
+  },
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -13,6 +24,16 @@
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aiplus-hook-leakscan",
+            "timeout": 300
+          }
+        ]
+      },
       {
         "matcher": "Skill",
         "hooks": [

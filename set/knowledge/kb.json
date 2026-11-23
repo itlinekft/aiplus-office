@@ -1,0 +1,5 @@
+{
+  "linked": [
+    {"project": "aiplus-corpus", "scope": "block=aiplus-office"}
+  ]
+}

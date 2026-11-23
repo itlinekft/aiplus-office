@@ -25,7 +25,12 @@
 The ArtCraft apps themselves run with your user's rights. A malicious document could exploit a bug in an app; the apps
 are early alpha. Process untrusted files in a folder that holds nothing else.
 
+<!-- aiplus:security-reporting v1 — the family section below is copied verbatim from aiplus-platform
+     platform/security/SECURITY.template.md with the values of platform/security/policy.json; do not edit it here. -->
 ## Reporting
 
-Report a security problem privately to ITLine Kft. (not in a public issue). Problems in the apps themselves belong to the
-storytold projects; problems in the upstream package to its maintainers (see UPSTREAM.md).
+Report a security problem privately to ITLine Kft., never in a public issue: security@itline.hu.
+We acknowledge a report within 5 working days and fix or disclose it within
+90 days. Supported versions: the latest minor only.
+
+Problems in the apps themselves belong to the storytold projects; problems in the upstream package to its maintainers (see UPSTREAM.md).
