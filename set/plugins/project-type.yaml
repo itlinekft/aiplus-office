@@ -1,0 +1,38 @@
+# Project type configuration — managed by set-project init
+# Change with: set-project init --project-type <type>
+type: aiplus
+version: 0.2.0
+description: 'ITLine AI+ building block: the family principles, prior art first, platform
+  contracts'
+parent: base
+
+# ── Project Customizations ──────────────────────────────────────────
+# Add, disable, or override rules and directives below.
+# These sections are yours — set-project init will not overwrite them.
+
+# custom_rules:
+#   - id: my-custom-rule
+#     description: "Description of what this rule checks"
+#     check: pattern-absence
+#     severity: warning
+#     config:
+#       pattern: "src/**/*.ts"
+#       forbidden: "some-pattern"
+
+# disabled_rules:
+#   - ghost-button-text
+
+# rule_overrides:
+#   file-size-limit:
+#     config:
+#       max_lines: 600
+
+# custom_directives:
+#   - id: run-custom-lint
+#     description: "Run custom linter after changes"
+#     trigger: 'change-modifies("src/**")'
+#     action: post-merge
+#     config: { command: "pnpm lint:custom" }
+
+# disabled_directives:
+#   - install-deps-python
