@@ -62,7 +62,7 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
   with "Kezdjem?", "Folytassam?", "Mehet?" or "shall I continue?" is not a pause: owner, 2026-11-08, verbatim:
   „megalltak az ai+ agentek ez nem jó. ne varjanak dolgozzanak autoamtikusan!!!”. The devkit plugin's `keep-going`
   Stop hook enforces it: it sends such a turn back to work (at most 40 times per human prompt), lets the two marked
-  stops and running background work through, and at 550k context (owner #408, which supersedes #373's 450k) asks for the handoff. Off for a reason the person
+  stops and running background work through, and at the auto-clear gate's threshold (400k, owner 2026-11-23) asks for the handoff. Off for a reason the person
   gives: `touch .set/handoff/.no-keepgoing` (or `.no-keepgoing-<session8>` for one session).
 
 ## Decision points are recorded, with every option
@@ -143,9 +143,12 @@ Adopt list item 11 of the consolidation plan (owner inbox #334), from the family
 Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's CHANGELOG, "tokens"):
 - **Long sessions cost the most.** Sessions with more than 500 turns took 79% of the spend. The average turn
   re-reads 221k tokens.
-- **Move to a fresh session at about 550k context, not at auto-compact.** Owner, 2026-11-12 (umbrella #408, superseding
-  #373's 450k), verbatim: „nah minden kontextus ugye legyen 550-ig terhelhető”. The auto-clear gate uses the same 550k. Write `/handoff`, start fresh, and load
-  it. After a compact the next turn still starts at about 119k; a fresh session starts at 57–86k.
+- **Move to a fresh session at about 400k context, not at auto-compact.** Owner, 2026-11-23 evening (set-claude-handoff
+  e4bd96c): our handoff and clear sit at 400k, and the native auto-compact window is 550k, a backstop. Reason given: 70–120k
+  is loaded before work starts, so the earlier 320k left too little room. It refines #408 (2026-11-12, verbatim: „nah minden
+  kontextus ugye legyen 550-ig terhelhető”): 550k is now the window, not the handoff point. The auto-clear gate and
+  keep-going use the same 400k: the devkit pins no `--threshold`, so both follow the gate's default. Write `/handoff`, start
+  fresh, and load it. After a compact the next turn still starts at about 119k; a fresh session starts at 57–86k.
 - **The model ladder: GLM, then Sonnet, then Opus.** Owner, 2026-11-12 (umbrella #386), verbatim: „több GLM-et
   kellene használni és vagy Sonnetet mert nagyon fogy a token”. Subagents were 42% of the spend, nearly all on Opus.
   - **GLM** (`set-glm -p`) does every bulk step by default: fetching, condensing, wiki and requirement drafts, scans,

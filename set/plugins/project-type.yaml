@@ -1,7 +1,7 @@
 # Project type configuration — managed by set-project init
 # Change with: set-project init --project-type <type>
 type: aiplus
-version: 0.2.0
+version: 0.3.0
 description: 'ITLine AI+ building block: the family principles, prior art first, platform
   contracts'
 parent: base
