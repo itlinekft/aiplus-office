@@ -198,6 +198,16 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
 - **Do not make a subagent wait.** Its prompt cache expires after 5 minutes, so a long wait inside it pays the
   whole context again.
 - **Read a part, not the whole file.** Use offset/limit, or send a file sweep to an Explore subagent.
+- **An efficiency review after the archive.** Owner, 2026-11-28 (a dictation in the Studio), verbatim: „nem csak az,
+  hogy a cél felé haladunk-e, hanem hogy hatékonyan haladunk-e a cél felé”, „ezt a keretrendszerben ugyanúgy be kell
+  építeni minden AI Plus-os meg Set-es projektnél, ez hasznos még a hideg olvasók mellett”. Beside the cold readers,
+  after each archived change (or every third) and at a wave close, run the `aiplus-review` skill's `efficiency` mode: a
+  measured packet, a GLM reviewer (Sonnet when GLM fails), the costliest pattern and one framework change with its
+  number, sent to its owner (this block, aiplus-platform or set-core).
+- **A cold reader proves what the person sees with the screen.** Owner, 2026-11-28 (in the meeting assistant),
+  verbatim: „ahidegolvasók rendszerét is dolgozzakki a platform közös elvrásokra”. Every cold reader writes the family
+  matrix, and a row about something visible is `works` only with a masked screenshot read on GLM (`aiplus-review`
+  `screen` mode); invented runs only.
 
 ## The language of shared work is English
 
