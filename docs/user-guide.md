@@ -48,6 +48,10 @@ Kipróbálva Windows 11-en, 2026. október 26-án.
     claude plugin marketplace add itlinekft/aiplus-plugins
     claude plugin install aiplus-office@aiplus-plugins
 
+Így minden Claude Code munkamenetben betöltődik. Ha csak abban a mappában kell, ahol irodai fájlokkal dolgozol, ott add ki a
+telepítést `--scope local` kapcsolóval (csak neked, csak abban a mappában); egy csapattal megosztott projektben
+`--scope project` (a projekt `.claude/settings.json` fájljába kerül, a többiek is megkapják).
+
 A Claude Code az első feladatnál tölti le a programokat; a „hogyan kezdjem?” kérdésre előre is letölti, ha igent mondasz.
 
 ### Mi hol működik?
@@ -184,6 +188,10 @@ Tried on Windows 11, 26 October 2026.
 
     claude plugin marketplace add itlinekft/aiplus-plugins
     claude plugin install aiplus-office@aiplus-plugins
+
+That loads it in every Claude Code session. If you need it only in the folder where you work with office files, run the
+install there with `--scope local` (only you, only that folder); in a project shared with a team, `--scope project`
+(written to the project's `.claude/settings.json`, so the others get it too).
 
 Claude Code downloads the programs at the first job; asked “how do I start?”, it downloads them ahead if you say yes.
 

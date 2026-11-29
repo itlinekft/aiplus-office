@@ -97,6 +97,9 @@ Manage marketplaces. To update it in Claude Desktop, remove it and add it again.
     claude plugin marketplace add itlinekft/aiplus-plugins
     claude plugin install aiplus-office@aiplus-plugins
 
+That loads it in every Claude Code session. To load it only in the folder where you work with office files, run the
+install there with `--scope local` (only you) or `--scope project` (shared through the project's `.claude/settings.json`).
+
 ## What it needs
 
 - **Node.js 20 or newer** (https://nodejs.org, the “LTS” version).
