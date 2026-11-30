@@ -39,6 +39,12 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
      `NEED INPUT:`;
   2. everything on its board and in its handoff is finished: a line starting `ALL DONE:`.
 
+  **A blocker only the owner can lift is a question, never an ALL DONE line** (set-core B-278, measured 2026-11-29: a
+  desk listed "6 active changes against a limit of 5" under `ALL DONE:`, and the question relay never saw it). A WIP
+  limit, a budget, a policy exception, a decision: ask it with AskUserQuestion, with options and the recommended one
+  first, or a `NEED INPUT:` line. `ALL DONE:` lists only finished work; the keep-going hook sends an ALL DONE that
+  names a blocker back once.
+
   A finished board item is reported in a line or two, and the next item starts in the same turn. **The exception is
   an outward, irreversible or permission step** (a mail, a push, publishing, a deletion, a payment, filling an
   approval field such as a mail preview's `jovahagyva`): earlier words never cover it, and it is always asked, with
@@ -157,6 +163,16 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
     `model: "sonnet"` subagent (`"haiku"` for a pure search). A routine session may run on Sonnet.
   - **Opus** only for design, hard debugging, security, contracts and rules, law and tax pages, owner-facing
     decisions, and a spot check of about one in ten GLM or Sonnet results.
+  - **A verdict on GLM fails open, so a GLM GO is never final.** Owner, 2026-11-29 (umbrella #558, option (a), amending
+    #477/#481): GLM writes the plan review's findings, a GLM NO-GO stands, and a GLM GO is confirmed by one Sonnet pass
+    over the plan and GLM's findings before the apply (`aiplus-review` plan mode, step 7). Measured by set-core on
+    2026-11-28: glm-5.3 and glm-5.3-flash said PASS on a change that could not be archived, where Opus and Sonnet said
+    FAIL.
+  - **A task group is tagged by the lowest rung that can do it.** Planning starts every group of a `tasks.md` at
+    `[glm]` and moves it up only when GLM cannot carry it: untagged (Sonnet) for routine code, `[opus]` for the Opus
+    list above. An `[opus]` group carries its reason on the line under its heading (`<!-- opus: <one line> -->`), and
+    the plan review checks it. Measured by the efficiency review of one archived change (a sibling's, 2026-11-29): 6 of 6
+    groups tagged `[opus]`, GLM 0 %, Opus 54 % of the weighted tokens.
 - **Reasoning effort is `high` by default; lower it only where that really pays.** Owner, 2026-11-08, verbatim:
   „az effortot is vegyük fel hoyg alapból mindig high de lehet érdems leterni bizonyos részeken (cdsak ahol tényleg
   érdemes)”.
@@ -208,6 +224,24 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
   verbatim: „ahidegolvasók rendszerét is dolgozzakki a platform közös elvrásokra”. Every cold reader writes the family
   matrix, and a row about something visible is `works` only with a masked screenshot read on GLM (`aiplus-review`
   `screen` mode); invented runs only.
+
+## Paid CI minutes
+
+Owner, 2026-11-29 (the base's session, after GitHub's 90% notice for the itlinekft account), verbatim: „tul sok CI fut.
+ki kell kapcsolni amire nics szukseg”. Measured that day: two blocks' macOS and Windows jobs on every push took most of
+the month's included minutes (board item `p-ci-minutes` in the base). A public repo's minutes are free; these rules
+are for private repos.
+
+- **No CI on every push to `main` that only repeats the pre-commit.** When the tracked pre-commit hook runs the same
+  checks, CI runs on `pull_request`, a tag push and `workflow_dispatch`. Where the pre-commit runs less than CI (no
+  tests, no typecheck), either move those checks into it or keep the push run and skip docs-only pushes with
+  `paths-ignore`.
+- **macOS and Windows jobs never run per push.** A macOS minute costs about ten Linux minutes, a Windows minute two.
+  They run on a tag push, `workflow_dispatch` or a weekly `schedule`; one macOS job, not a matrix of them. A
+  cross-platform requirement is met by the release-time run.
+- **Every workflow has `concurrency` with `cancel-in-progress: true`, and every job a `timeout-minutes`.** A workflow
+  whose half-finished run does harm (a provisioning run) keeps `cancel-in-progress: false` and says why in a comment.
+- **A schedule runs only as often as its job needs**, and one scheduled job lives in one repo, not in a copy of it.
 
 ## The language of shared work is English
 
@@ -294,5 +328,8 @@ and screen video. It does not ask first.
 - Passwords stay in a machine-local store (`~/.config/<repo>/`, mode 600, or the OS keychain): never in git, a tape,
   a log, the bus, the chat or a report. desktape reads them as `secret: true`.
 - Test accounts and synthetic data only; a recording that shows a secret is masked or re-taken before it is shared.
+- **A Claude app's consent or permission prompt** (an artifact's „Allow host – Continue”, a connector's consent) is
+  answered by the session itself on box1, box2 and the Mac mini, in a test on invented data: owner, 2026-11-29,
+  verbatim: „primciple 9-et üti a teszt environment” (principle 9's test exception). Not on the MacBook.
 - The machines, booking and the rest: skill `aiplus-desktape` (aiplus-devkit). desktape's own repo is public: AI+
   practice never goes there.

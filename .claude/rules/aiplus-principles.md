@@ -34,7 +34,13 @@ on 2026-10-15. Edit it **here**, never in a product's copy.
 8. **Diagnostics report, never repair.** Observability must not break the product, and a log record
    carries codes and counts, never free text that could hold the person's content.
 9. **The person's act stays the person's.** Privileged steps, sign-in and the person's own meeting are
-   done by the person; the product prints the command.
+   done by the person; the product prints the command. **The test environment is the exception** (owner,
+   2026-11-29, in a product session, verbatim: „ezt neked fel kell tudni hozi és még meg is valaszolni devauth és
+   desktape ezt tudnia kellene”, „primciple 9-et üti a teszt environment”): on a family test box (box1, box2,
+   the Mac mini), in a test on invented data and test accounts, the session brings up and answers a Claude app's
+   consent or permission prompt itself, with desktape and devauth (skill `aiplus-desktape` §3). Principle 9 still
+   holds on a customer's machine, on the owner's own machines and accounts (the MacBook), for real data, and for
+   anything outward.
 10. **Another product's config is not ours to replace.** Read it; never overwrite it. A shared file has
     one owner.
 11. **Pin every build input; release only from a commit; sign the release; ship an open box.** A release is

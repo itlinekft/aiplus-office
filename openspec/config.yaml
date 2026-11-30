@@ -27,6 +27,7 @@ rules:
     - "If the change needs a generic piece the base lacks (licence, updates, installer, secrets, release, real-data check, Hungarian IDs, MCP framing, catalogue, diagnostics), build it in aiplus-platform first, or give the one-line reason it stays local."
     - "Quote every owner decision the change rests on verbatim, with its date."
     - "If the change adopts or changes a family contract, name the contract and its version, and say whether the contract itself must change first (in aiplus-platform)."
+    - "AI first (.claude/rules/aiplus-ai-first.md): a change that adds or takes over a person-facing function says, under 'AI first', which current Claude feature carries it (artifact, Cowork task, skill, MCP tool or app, Claude Design, connector, scheduled task) and the date that was checked against Anthropic's documentation, what the block itself adds, and the reason for any own screen, editor or generator; a change with no person-facing function says so in one line."
   specs:
     - "A requirement that a family contract already covers points at the contract instead of restating it."
   design:
@@ -38,6 +39,6 @@ rules:
     - "Every implementation task carries a [REQ: <requirement name>] tag."
     - "A task that adopts a family contract ends by running that contract's checker (platform/tools/conformance.sh or the contract's tools/) and records the result."
     - "Tasks are grouped under numbered headings (## N. Title), one group per fresh headless run of the family apply-cycle (devkit/apply-cycle, umbrella #404/#405); a group a model can finish in one sitting, with its own tests."
-    - "A group heading ends with its model tag where the default (Sonnet) is not right: [glm] for bulk and mechanical work, [opus] for design-heavy, security or hard logic (umbrella #386 ladder)."
+    - "A group heading ends with its model tag, the lowest rung that can do the group: [glm] for bulk and mechanical work (start every group here), no tag (Sonnet) for routine code, [opus] for design-heavy, security or hard logic, with its reason on the next line as <!-- opus: <one line> --> (umbrella #386 ladder)."
     - "A group that does not simply follow the one before it says so in an HTML comment under its heading: <!-- depends: 1, 3 --> or <!-- depends: none -->."
     - "No [?] task and no [confirm] tag at apply: planning settles every decision first (corpus, decisions, research; #403/#404). The apply-cycle refuses a change that still has one."
