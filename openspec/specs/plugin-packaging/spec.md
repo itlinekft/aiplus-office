@@ -29,13 +29,14 @@ The command SHALL run from a checkout with only Node.js ≥ 20 installed: a comm
 
 ### Requirement: MCP servers of confined apps only
 
-The plugin's `.mcp.json` SHALL register only WordCraft and PdfCraft (PdfCraft with `--compact`), confined to the
-project directory, and SHALL NOT register GridCraft or DeckCraft.
+The plugin's `.mcp.json` SHALL register WordCraft, GridCraft, DeckCraft and PdfCraft (PdfCraft with `--compact`), each
+confined to the project directory, and SHALL NOT pass `--allow-unconfined` to any of them.
 
 #### Scenario: No unconfined server
 
 - **WHEN** the packaging test reads `.mcp.json`
-- **THEN** no entry's arguments contain `gridcraft`, `deckcraft` or `--allow-unconfined`
+- **THEN** there are four entries, each with `mcp --root ${CLAUDE_PROJECT_DIR}`, none with `--allow-unconfined`, and
+  no registered app's row says `confinement: false`
 
 ### Requirement: Installable in Cowork
 
@@ -67,3 +68,14 @@ plugin's entries, which need `${CLAUDE_PLUGIN_ROOT}`, cannot start there. The pl
 
 - **WHEN** the packaging test runs and the repo root holds `.mcp.json`
 - **THEN** the test fails and names `release/mcp.json`
+
+### Requirement: Session hook needs no Node.js
+
+The plugin's `hooks/hooks.json` SHALL hold exactly one SessionStart hook whose command only prints
+`${CLAUDE_PLUGIN_ROOT}/hooks/session-context.md` with `cat`, so it works where Node.js is missing; the context SHALL stay
+under 1,200 characters.
+
+#### Scenario: The hook file
+
+- **WHEN** the packaging test reads `hooks/hooks.json`
+- **THEN** it finds one SessionStart command, `cat "${CLAUDE_PLUGIN_ROOT}/hooks/session-context.md"`

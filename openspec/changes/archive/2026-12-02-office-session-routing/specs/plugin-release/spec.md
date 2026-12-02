@@ -15,3 +15,8 @@ The built plugin SHALL contain only `.claude-plugin/plugin.json`, `.mcp.json`, `
 
 - **WHEN** the staged tree is listed
 - **THEN** it holds `hooks/hooks.json` and `hooks/session-context.md`
+
+#### Scenario: The server list is shipped under its plugin name
+
+- **WHEN** the release builds from a commit that has `release/mcp.json`
+- **THEN** the built plugin has `.mcp.json` with the same bytes

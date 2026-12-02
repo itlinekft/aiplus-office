@@ -96,11 +96,57 @@ plainly when a GridCraft printout would lose those letters.
 
 ### Requirement: No Hungarian spell check said plainly
 
-`office-wordcraft` SHALL state that WordCraft has no Hungarian spell check (on `en-US` it flags every Hungarian word, on
-`hu-HU` nothing), SHALL NOT use its spell-check results on Hungarian text, and SHALL have Claude proofread Hungarian
-text itself and tell the user so.
+`office-wordcraft` SHALL use WordCraft's spell check on Hungarian text only where `aiplus-office status` names, after
+`next:` on the `wordcraft` line, a version carrying `-hu`, and shows the line `dictionary: hu_HU in …`, and then only with `review.language` `hu-HU` and
+as a first pass. Everywhere else it SHALL state that WordCraft does not check Hungarian spelling (on `en-US` it flags
+every Hungarian word, on `hu-HU` without a dictionary nothing) and SHALL NOT use its spell-check results on Hungarian
+text. In both cases Claude SHALL proofread Hungarian text itself and tell the user what checked the text.
 
 #### Scenario: Hungarian letter
 
-- **WHEN** Claude writes a Hungarian DOCX
+- **WHEN** Claude writes a Hungarian DOCX and `status` shows no `-hu` version after `next:` or `dictionary: hu_HU not installed`
 - **THEN** it proofreads the text itself and tells the user that WordCraft does not check Hungarian spelling
+
+#### Scenario: Hungarian letter with the Hungarian build and dictionary
+
+- **WHEN** Claude writes a Hungarian DOCX and `status` shows a `-hu` version after `next:` and `dictionary: hu_HU in …`
+- **THEN** it runs `review.issues` with `review.language` `hu-HU`, weighs each mark against its own proofreading, and
+  tells the user that WordCraft's Hungarian check and its own reading both ran
+
+### Requirement: Session routing context
+
+The plugin SHALL add, at the start of every Claude Code session (also a Claude Desktop Code session), a short context
+that sends any Word, Excel, PowerPoint or PDF job to `aiplus-office:office-router` (or the app skill it names) first,
+names the generic routes not to start with (Python, openpyxl, python-docx, Office automation, LibreOffice, a hand-built
+ZIP or XML file), points to the router's „When the module cannot run” section when the module cannot run, and sends
+setup questions to `office-start`.
+
+#### Scenario: Connectors not up
+
+- **WHEN** a new session gets an Excel job while the module's connectors have failed
+- **THEN** Claude loads an AI+ Iroda skill before trying any generic route
+
+### Requirement: jq fallback in the skills
+
+Every skill whose code runs `jq` SHALL carry, on the line right under the command line, `command -v jq >/dev/null ||
+jq() { aiplus-office jq "$@"; }`, so a shell without jq (Git for Windows) runs the module's pinned jq.
+
+#### Scenario: Windows without jq
+
+- **WHEN** a workflow gate runs `jq` in Git Bash with no `jq` on PATH
+- **THEN** the fallback function runs `aiplus-office jq` with the same arguments
+
+### Requirement: The protect recipe treats the password as a secret
+
+`office-pdfcraft`'s `protect` recipe SHALL take the password only from the user (no default value), SHALL NOT pass it
+in any command's arguments, and SHALL remove the temp script that holds it when the run ends, also on failure.
+
+#### Scenario: Password not given
+
+- **WHEN** the recipe runs with `PASSWORD` unset
+- **THEN** it stops before protecting anything, and no file is protected with a fixed word
+
+#### Scenario: A step fails after the temp script is written
+
+- **WHEN** a command after `mktemp` fails
+- **THEN** the temp script is removed on exit

@@ -17,6 +17,11 @@ unless `--allow-unconfined` is given, and SHALL then print a warning on stderr.
 - **WHEN** the user runs `aiplus-office wordcraft mcp --root /proj`
 - **THEN** the server is started with `--automation-read-root /proj --automation-write-root /proj`
 
+#### Scenario: GridCraft without opt-in
+
+- **WHEN** the user runs `aiplus-office gridcraft mcp --root /proj` without `--allow-unconfined`
+- **THEN** it starts, confined to `/proj` by the proxy (see "GridCraft confined by the proxy"), and needs no opt-in
+
 #### Scenario: Unconfined row without opt-in
 
 - **WHEN** an app row says `confinement: false` and the user runs `aiplus-office <app> mcp`

@@ -28,6 +28,11 @@ lists them; no tests, sources, OpenSpec, other docs or scratch files.
 - **WHEN** the release builds from a commit that has `release/mcp.json`
 - **THEN** the built plugin has `.mcp.json` with the same bytes
 
+#### Scenario: The session hook ships
+
+- **WHEN** the staged tree is listed
+- **THEN** it holds `hooks/hooks.json` and `hooks/session-context.md`
+
 ### Requirement: Leak scan gate
 
 The release SHALL run `set-leakscan` over the built files before anything is staged and SHALL refuse (non-zero exit,

@@ -8,8 +8,9 @@ the public AI+ marketplace, refusing on version drift or a leak-scan finding.
 
 ### Requirement: Build from a commit
 
-The release step SHALL read every file from a named commit (default `HEAD`) through git, never from the working tree,
-and SHALL record the commit sha in its output.
+The release SHALL be built by the family kit's `aiplus-release`, run without installing it, from the committed
+`.aiplus-release.json`; it SHALL read every file from a named commit (default `HEAD`) through git, never from the
+working tree, and SHALL record the commit sha in its output.
 
 #### Scenario: Uncommitted edit is not shipped
 
@@ -19,8 +20,9 @@ and SHALL record the commit sha in its output.
 ### Requirement: Allow-list only
 
 The built plugin SHALL contain only `.claude-plugin/plugin.json`, `.mcp.json` (from `release/mcp.json`),
-`dist/aiplus-office.mjs`, the files under `skills/`, `LICENSE`, and the public `README.md` and `NOTICE` (from
-`release/`); no tests, sources, OpenSpec, docs or scratch files.
+`dist/aiplus-office.mjs`, the files under `skills/` and `hooks/`, `LICENSE`, `TROUBLESHOOTING.md`, `USER-GUIDE.md`
+(from `docs/user-guide.md`), and the public `README.md` and `NOTICE` (from `release/`), as `.aiplus-release.json`
+lists them; no tests, sources, OpenSpec, other docs or scratch files.
 
 #### Scenario: No test or doc file
 
@@ -31,6 +33,11 @@ The built plugin SHALL contain only `.claude-plugin/plugin.json`, `.mcp.json` (f
 
 - **WHEN** the release builds from a commit that has `release/mcp.json`
 - **THEN** the built plugin has `.mcp.json` with the same bytes
+
+#### Scenario: The session hook ships
+
+- **WHEN** the staged tree is listed
+- **THEN** it holds `hooks/hooks.json` and `hooks/session-context.md`
 
 ### Requirement: One version source
 
@@ -55,9 +62,9 @@ and add its row to the marketplace README once. It SHALL NOT commit or push.
 
 ### Requirement: Leak scan gate
 
-After staging the release SHALL run `set-leakscan` over the staged files and SHALL refuse (non-zero exit, staged paths
-removed from the index) on any finding; when `set-leakscan` is not installed it SHALL refuse unless `--no-leakscan` is
-given, and say so.
+The release SHALL run `set-leakscan` over the built files before anything is staged and SHALL refuse (non-zero exit,
+nothing staged) on any finding; when `set-leakscan` is not installed it SHALL refuse. There is no flag that skips the
+scan.
 
 #### Scenario: Finding
 

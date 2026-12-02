@@ -156,3 +156,56 @@ reads it. A workbook without such cells SHALL pass.
 
 - **WHEN** the same data is written as numbers and ISO dates with a Hungarian number format
 - **THEN** `--hu-numbers` passes and the `SUM` is 47 661
+
+### Requirement: Windows archives with the system tar
+
+On Windows the command SHALL list and extract a release archive with the system's own bsdtar,
+`<SystemRoot>\System32\tar.exe`, where `<SystemRoot>` is the `SystemRoot` environment variable or `C:\Windows` when it is
+unset; it SHALL NOT resolve `tar` through PATH, because Git for Windows puts a GNU tar there that mishandles drive paths
+(measured 2026-10-24 on the test PC).
+
+#### Scenario: Git Bash on PATH
+
+- **WHEN** provisioning runs on Windows with `SystemRoot=C:\Windows` and Git's `usr\bin` first on PATH
+- **THEN** the listing and the extraction call `C:\Windows\System32\tar.exe`
+
+#### Scenario: SystemRoot unset
+
+- **WHEN** provisioning runs on Windows and `SystemRoot` is not set
+- **THEN** the call is `C:\Windows\System32\tar.exe`
+
+### Requirement: Status names Claude Desktop's own copy
+
+On Windows, unless `AIPLUS_OFFICE_HOME` is set, `aiplus-office status` (text) SHALL print, right after the `cache:`
+line, one `desktop cache: <folder> (Claude Desktop's own copy; open this folder)` line for every existing
+`%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Local\aiplus-office` directory, reading only the file system. `status
+--json` SHALL keep its shape.
+
+#### Scenario: Claude Desktop downloaded the apps
+
+- **WHEN** `status` runs on Windows and `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\aiplus-office`
+  exists
+- **THEN** the line after `cache:` is `desktop cache:` with that folder
+
+#### Scenario: No packaged copy
+
+- **WHEN** no such folder exists, or the platform is not Windows, or `AIPLUS_OFFICE_HOME` is set
+- **THEN** no `desktop cache:` line is printed
+
+### Requirement: jq for the workflow gates
+
+`aiplus-office jq <args…>` SHALL run a pinned jq release with the arguments passed through and stdio inherited,
+downloading it first when it is not in `<cache root>/jq/<version>/`. The download SHALL come from the
+`github.com/jqlang/jq` release path, SHALL be checked against a SHA-256 written in the source for that host, and SHALL
+be refused, leaving nothing installed, when the digest differs. A host with no pinned build SHALL fail before any
+download. `aiplus-office status` (text) SHALL print one `jq:` line saying whether the pinned jq is in the cache.
+
+#### Scenario: First use
+
+- **WHEN** `aiplus-office jq -n 1+1` runs and the pinned jq is not in the cache
+- **THEN** it is downloaded once, checked, installed, and prints `2`; a second run downloads nothing
+
+#### Scenario: A changed file
+
+- **WHEN** the downloaded file's SHA-256 differs from the pinned one
+- **THEN** the command fails with `checksum mismatch` and no jq is installed
