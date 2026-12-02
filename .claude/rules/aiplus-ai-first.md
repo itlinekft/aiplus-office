@@ -1,7 +1,7 @@
 # AI+ family — the AI holds the product, built on today's Claude
 
-Deployed by the `aiplus` set-core project type (aiplus-platform `devkit/`). Edit the family's version in
-aiplus-platform, not this copy: a re-init replaces this file. It names no sibling repo on purpose (the commit gate,
+Deployed by the `aiplus` set-core project type (the family base's `devkit/`). Edit the family's version in
+the base, not this copy: a re-init replaces this file. It names no sibling repo on purpose (the commit gate,
 `set-leakscan` `consumer-name`); the block that proposed it is the family's site builder, its decision S-234.
 
 Owner, 2026-11-27 (a dictation in the site builder; he said the platform needs it too), verbatim: „úgy fejlesztünk

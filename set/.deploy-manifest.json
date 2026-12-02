@@ -1,7 +1,7 @@
 {
   "version": 2,
   "_help": "Written by `set-project init`. 'files' maps a project-relative path to the sha256 of the content set-core deployed there; a file whose hash still matches is treated as untouched and may be updated, one that differs belongs to the project and is left alone. 'tombstones' lists paths the project deleted on purpose — set-core will not recreate them. To accept the framework version of a tombstoned path again, remove its entry from the 'tombstones' list and re-run the init.",
-  "updated": "2026-11-30T08:00:55+00:00",
+  "updated": "2026-12-02T08:02:23+00:00",
   "files": {
     ".claude/agents/code-reviewer.md": "3f40fb387824ddf3a8a65494ad95cfc47f78b9b3d6a505eb270000c4ab905f23",
     ".claude/agents/gui-tester.md": "fee27ba1e14cef3caa1c72d5d19f95e7186c52e603b688ac56eb674498221ac2",
@@ -19,14 +19,15 @@
     ".claude/commands/opsx/update.md": "8cc619740136c8aef229844134afd3f5de818cce2aaa05a6f0ff3d2ebfbdcc87",
     ".claude/commands/opsx/verify.md": "983ab3a191827bc2d9d43544a283b2725c8c9b810afe9d367d38d48ed646eab9",
     ".claude/commands/set/blueprint.md": "00ab8f3a35020d05993868e6d23067aa232a3638418b354033682c1a9b4cd42f",
-    ".claude/rules/aiplus-ai-first.md": "1fb25294e7437c39ec4e054a136636f8b1157796753ad39ccb508e8084f8cc31",
-    ".claude/rules/aiplus-foreign-text.md": "dfaef488e6b913e88d555c1ccfa2bd9cc1a4a7c2396ea30af1566486e505ca62",
+    ".claude/rules/aiplus-ai-first.md": "04981e686315942888d779b4cda1db01a936f6b6584bde9b23b0b9570122b4df",
+    ".claude/rules/aiplus-base.md": "30e747ca40c787b6a362097d5c12048eee3aca43ffc5488d5e1d43a2b7684762",
+    ".claude/rules/aiplus-foreign-text.md": "efbae718b5588f6148965b84887bb19b7b1e0001815f5d2a0b35da5ee58e5220",
     ".claude/rules/aiplus-platform.md": "891d3c05d5ff94a9f06643a4762e38bb169724882dfb4f45dd54cc26c333b4d9",
-    ".claude/rules/aiplus-principles.md": "7a10d8c682f90c6d4825709c52857f2665de9dbc5b0e86a6ea8bc3d4edfca95b",
-    ".claude/rules/aiplus-prior-art.md": "beac1d6f6ff0f6aa8cc2687c81a0f5b04916ec0475146bf7c79e7aa430da1809",
-    ".claude/rules/aiplus-products-first.md": "6210b0ecc9edf2fc9deea3e5467e430d75f5d4de7938c1f1b62d67fbd830ed19",
+    ".claude/rules/aiplus-principles.md": "e71f1fc11b30d39f991b94c386ea9d0804171586b713f011b7c742aa44b5127f",
+    ".claude/rules/aiplus-prior-art.md": "2a555bd58d855e3adef2c262c6d89e97f141e377f06db71a806864b9600b06d1",
+    ".claude/rules/aiplus-products-first.md": "899e7bdc67ede1b4770dc56e9e0c8169d1a5fb57c9af09b0bf5a25185e5059b3",
     ".claude/rules/aiplus-settings-and-modules.md": "faeb01ff4c72a2a71b8b1cfd9b13165dfe033aea6c03f2ab8de75d7b3debfa27",
-    ".claude/rules/aiplus-working-rules.md": "74d84f774ae787169c47242134c626abb5ec40b4572e28dea2375ce99d1df2d8",
+    ".claude/rules/aiplus-working-rules.md": "bfee8d2065b32e59887d56991cba10675ed6ae96047d193cd1d452c01f14f720",
     ".claude/rules/set-code-quality.md": "bffb5dc829ec70375ba8818a7187e66886be8316591c3b9e0465eacb380651fc",
     ".claude/rules/set-cross-cutting-checklist.md": "363cf98253201fabcb69ac614a103a9d4eb203e61896f6cb99a598e93d46e941",
     ".claude/rules/set-efficiency.md": "6d00c2dcb7a2cb8d447ed4670750d9860ab9594d27fb6868cc975f03e97583b8",
@@ -56,7 +57,7 @@
     ".claude/skills/set/efficiency-review/SKILL.md": "2e3b45e89073e59b2cf5bb12f6821773a68c558179532cfd663707cf0934e8eb",
     ".claude/skills/set/glm/SKILL.md": "7e0c099052f40b7ef633aa1b42825edc4ee88df20082ab89c7f91cd37c8843db",
     ".claude/skills/set/kb/SKILL.md": "29e770ac924bb21dd2fccdf9656827e8a87ea3c2300b1186d72b08ae2f3ae08d",
-    ".claude/skills/set/wave-board/SKILL.md": "916b00375dd6a8ab3373d39747651ff10d9c6fdbc95ae61945b869791e897264"
+    ".claude/skills/set/wave-board/SKILL.md": "31560324216b82c14f9d9c89ff282b9fb82dd8f2d43b917a105169c445b7876f"
   },
   "tombstones": []
 }

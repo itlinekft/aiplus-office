@@ -1,8 +1,8 @@
 # AI+ family — how a development session works
 
-Deployed by the `aiplus` set-core project type (aiplus-platform `devkit/`). These are working rules
+Deployed by the `aiplus` set-core project type (the family base's `devkit/`). These are working rules
 the owner gave one product, lifted to the family on 2026-10-15. Edit the family's version in
-aiplus-platform, not this copy: a re-init replaces this file. A product adds its own rules in its own
+the base, not this copy: a re-init replaces this file. A product adds its own rules in its own
 files.
 
 ## Model calls in tests go to GLM, not Anthropic
@@ -58,7 +58,10 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
   choosing "normal git work: no stops"). The plugin's bash-guard asks for no commit, push or tag push, in any form. It
   asks only for what cannot be undone: a force push or a deleted remote ref, `reset --hard`, `clean -f`, a whole-tree
   checkout or restore, `stash drop`, `branch -D`, a history rewrite, a gate skip (`--no-verify`, `core.hooksPath`), a
-  publish. A GitHub release created or uploaded to a repo the umbrella's `docs/projects.json` records private is not
+  publish. Discarding work in a throwaway clone is not asked (owner, 2026-12-01, in the Studio: „mindig megállnak
+  jogosultságot kérni nem kellene”): `reset --hard`, `clean -f` or a discarding checkout, restore or switch in a repo
+  whose top level and git dir both sit in `~/.cache`, the temp folder or a session scratchpad, not a registered project,
+  named by `git -C`, the session's directory or a plain `cd <dir> &&` chain. A GitHub release created or uploaded to a repo the umbrella's `docs/projects.json` records private is not
   asked (owner, 2026-11-13, in the office session: „egyetértek”); a public or unknown repo's release, and a release
   deletion, still are. **Moving a tag is not asked either** (owner, 2026-11-19, in the base's session, after a release
   tag landed on the wrong commit and was moved with a question and a hook prompt: „legközelebb ne legyen kérdés és …
@@ -108,6 +111,16 @@ legyen alapmukodes resze”.
   `docs/waveboard/tasks/<item-id>.md` with a `## Sources` section (decision, plan, dictation, code path) and numbered
   boxes, set as `{"type":"openspec-tasks","path":…}`. An item written from context gets its task file in the same
   turn. Measured in the Studio on 2026-11-11: 47 of 62 open items had nothing to tick.
+- **A finished OpenSpec change is archived, not left open.** Owner, 2026-12-01 (in the Studio, its S-267), verbatim:
+  „írjuk be szabályba ai-platform hogy openspec archiválások kellenek fejlesztés után és/vagy tesztelés után de kell
+  mert felhalmozódtak most is a nyitott openspecek”. Measured in the Studio that day: 10 changes in flight against the
+  limit of 5; one had every task ticked for 2 days, most others waited only on a Cowork proof.
+  - The session that finishes a change archives it, without asking: right after its merge when no person-facing
+    proof is due, or right after the proof passes. The steps: verify (`/opsx:verify`), sync the specs, archive,
+    commit.
+  - A change whose last open task is a proof gets that proof booked (a test machine, a Cowork run) in the same wave.
+  - A finished but unarchived change still counts toward the WIP limit of 5. The devkit's session-start status lists
+    every change whose tasks are all ticked but which is not archived, with the count against the limit.
 - **Boards and development pages are viewed on the family portal**, Access-gated:
   `https://aiplus-portal.pages.dev/waveboard/` (umbrella #374, 2026-11-11). They are not published as claude.ai
   artifacts; this supersedes #344's "only in Artifacts".
@@ -142,7 +155,7 @@ Adopt list item 11 of the consolidation plan (owner inbox #334), from the family
   for example every block for a family rule. Do not stop at the first hit. Say which scope you checked.
 - **A wrong claim is corrected where it went.** If it reached the bus, the CHANGELOG or another session, put the
   correction there too, not only in the file. Measured 2026-11-08: a repo's visibility was announced from memory,
-  wrongly, and had to be corrected on the bus and in the CHANGELOG (aiplus-platform c1a5942).
+  wrongly, and had to be corrected on the bus and in the CHANGELOG (the base, c1a5942).
 
 ## Spend context where it pays
 
@@ -219,7 +232,7 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
   építeni minden AI Plus-os meg Set-es projektnél, ez hasznos még a hideg olvasók mellett”. Beside the cold readers,
   after each archived change (or every third) and at a wave close, run the `aiplus-review` skill's `efficiency` mode: a
   measured packet, a GLM reviewer (Sonnet when GLM fails), the costliest pattern and one framework change with its
-  number, sent to its owner (this block, aiplus-platform or set-core).
+  number, sent to its owner (this block, the family base or set-core).
 - **A cold reader proves what the person sees with the screen.** Owner, 2026-11-28 (in the meeting assistant),
   verbatim: „ahidegolvasók rendszerét is dolgozzakki a platform közös elvrásokra”. Every cold reader writes the family
   matrix, and a row about something visible is `works` only with a masked screenshot read on GLM (`aiplus-review`
@@ -294,10 +307,10 @@ doksik, amit indexelünk és funkciókat részletesen ismernek így amikor terve
   firm, the profile chosen at setup. The owner is asked only what the corpus cannot settle: a price, the positioning,
   a promise to a client, a risk. Before such a question: corpus per profile checked.
 
-## Instructions from itline-ai-plus
+## Instructions from the umbrella
 
-They are binding; see `aiplus-platform.md`. A product's own decision log records what the owner
-decided in that product's session. A family decision is recorded in itline-ai-plus, and the product
+They are binding; see `aiplus-base.md`. A product's own decision log records what the owner
+decided in that product's session. A family decision is recorded in the umbrella, and the product
 follows it.
 
 ## Dictations and meetings: saved, split, tracked
@@ -313,7 +326,7 @@ weaker than said, and plan text that still carried a superseded architecture.
   the owner verbatim, in Hungarian, with the date and the take's file name; a question only the owner can answer goes
   to the umbrella's decision inbox, batched.
 - **Nothing silently dropped:** an order you will not do now stays a tracked item with its reason; the family's
-  dropped-work scan (aiplus-platform `kit/knowledge/`) lists an order, a decision or a handoff's open-work row with
+  dropped-work scan (the base's `kit/knowledge/`) lists an order, a decision or a handoff's open-work row with
   no later trace.
 - **A superseded decision is marked, not deleted:** when the owner reverses one, the old entry says so and names the
   new one, and its phrases go into the superseded-phrase list, so older plan text cannot bring it back.
@@ -331,5 +344,5 @@ and screen video. It does not ask first.
 - **A Claude app's consent or permission prompt** (an artifact's „Allow host – Continue”, a connector's consent) is
   answered by the session itself on box1, box2 and the Mac mini, in a test on invented data: owner, 2026-11-29,
   verbatim: „primciple 9-et üti a teszt environment” (principle 9's test exception). Not on the MacBook.
-- The machines, booking and the rest: skill `aiplus-desktape` (aiplus-devkit). desktape's own repo is public: AI+
+- The machines, booking and the rest: the devkit plugin's test-machine skill (desktape). desktape's own repo is public: AI+
   practice never goes there.

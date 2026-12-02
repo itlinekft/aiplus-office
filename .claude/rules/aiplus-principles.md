@@ -1,10 +1,10 @@
-<!-- GENERATED from aiplus-platform platform/principles.md by devkit/set-core/sync.sh.
+<!-- GENERATED from the family base's platform/principles.md by devkit/set-core/sync.sh.
      Deployed by the aiplus set-core project type. Edit platform/principles.md, then re-run sync.sh. -->
 
 # AI+ family principles
 
 Every building block of ITLine AI+ follows these. Principles 1–13 are **measured** in both products
-(2026-10-13). The evidence is in the umbrella (itline-ai-plus) `docs/plans/2026-10-13-review/` and
+(2026-10-13). The evidence is in the umbrella's `docs/plans/2026-10-13-review/` and
 `docs/plans/2026-10-13-aiplus-shared-base.md` §6.4. Principles 14–18 are decided family rules the
 products are adopting, and `platform/CONFORMANCE.md` tracks 14. A new block starts with all of them.
 The `devkit/` module deploys this file into each product repo as a rule; no product had it deployed
@@ -38,7 +38,7 @@ on 2026-10-15. Edit it **here**, never in a product's copy.
    2026-11-29, in a product session, verbatim: „ezt neked fel kell tudni hozi és még meg is valaszolni devauth és
    desktape ezt tudnia kellene”, „primciple 9-et üti a teszt environment”): on a family test box (box1, box2,
    the Mac mini), in a test on invented data and test accounts, the session brings up and answers a Claude app's
-   consent or permission prompt itself, with desktape and devauth (skill `aiplus-desktape` §3). Principle 9 still
+   consent or permission prompt itself, with desktape and devauth (the devkit plugin's test-machine skill, desktape, §3). Principle 9 still
    holds on a customer's machine, on the owner's own machines and accounts (the MacBook), for real data, and for
    anything outward.
 10. **Another product's config is not ours to replace.** Read it; never overwrite it. A shared file has

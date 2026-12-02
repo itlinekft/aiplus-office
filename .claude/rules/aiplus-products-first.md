@@ -1,10 +1,10 @@
 # AI+ family — our own products first
 
-Deployed by the `aiplus` set-core project type (aiplus-platform `devkit/`). Edit the family's version in
-aiplus-platform, not this copy: a re-init replaces this file. It names no sibling repo on purpose: the commit gate
+Deployed by the `aiplus` set-core project type (the family base's `devkit/`). Edit the family's version in
+the base, not this copy: a re-init replaces this file. It names no sibling repo on purpose: the commit gate
 (`set-leakscan`, `consumer-name`) refuses one in every product repo, so the products are listed in one map in the base,
-aiplus-platform `devkit/capabilities.md` (resolve the base with
-`jq -r '.projects["aiplus-platform"].path' ~/.config/set-core/projects.json`).
+its `devkit/capabilities.md` (resolve the base by its role, the one registry key ending in `-platform`:
+`jq -r '[.projects|to_entries[]|select(.key|endswith("-platform")).value.path] | if length == 1 then .[0] else error("not exactly one -platform key") end' ~/.config/set-core/projects.json`).
 
 Owner, 2026-11-23 (dictation part 4, umbrella rule 06296349), verbatim: „mindig csak az adott kontextben saját IQ-ból
 válaszolsz, és valójában észre se veszed, hogy mondjuk van ehhez egy termékünk, vagy csináltunk már hasonlót, vagy volt
@@ -32,5 +32,5 @@ Whenever you write a route into a plan, a proposal, a run sheet, a readiness lis
 ## The map stays in one place
 
 - The map is the base's `devkit/capabilities.md`. No repo keeps its own copy, so it cannot drift.
-- A capability the map lacks, or a row that is out of date: tell the platform session on the bus (`aiplus-platform`),
+- A capability the map lacks, or a row that is out of date: tell the platform session on the bus (the base's registry key),
   or open a pull request against the base. A new product adds its row in the change that registers it.
