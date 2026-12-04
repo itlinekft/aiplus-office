@@ -39,6 +39,6 @@ rules:
     - "Every implementation task carries a [REQ: <requirement name>] tag."
     - "A task that adopts a family contract ends by running that contract's checker (platform/tools/conformance.sh or the contract's tools/) and records the result."
     - "Tasks are grouped under numbered headings (## N. Title), one group per fresh headless run of the family apply-cycle (devkit/apply-cycle, umbrella #404/#405); a group a model can finish in one sitting, with its own tests."
-    - "A group heading ends with its model tag, the lowest rung that can do the group: [glm] for bulk and mechanical work (start every group here), no tag (Sonnet) for routine code, [opus] for design-heavy, security or hard logic, with its reason on the next line as <!-- opus: <one line> --> (umbrella #386 ladder)."
+    - "A group heading carries the model that codes it: no tag (Sonnet) by default, for routine code and its tests; [opus] for design-heavy, security or hard logic, with its reason on the next line as <!-- opus: <one line> -->. Code never runs on GLM (owner #592, 2026-12-03): a [glm] tag is retired, and the apply-cycle runs such a group on Sonnet."
     - "A group that does not simply follow the one before it says so in an HTML comment under its heading: <!-- depends: 1, 3 --> or <!-- depends: none -->."
     - "No [?] task and no [confirm] tag at apply: planning settles every decision first (corpus, decisions, research; #403/#404). The apply-cycle refuses a change that still has one."
