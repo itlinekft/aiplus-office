@@ -34,6 +34,16 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
   levezethető … És kutatást sem tudsz ráindítani, ami esetleg megalapozná a jó döntést”. Before an owner question,
   derive the answer from the decisions and the history (`family_kb.py`, the decision logs); where they do not settle
   it, run a research step that could. Ask only what is left, batched.
+  - **Triage first: should this be a question at all?** A search finds only what was decided; it cannot tell that a
+    question should not exist. Owner, 2026-12-03 (umbrella 77a00d5e), verbatim: „mashol is lehet ilyen hibas
+    kovetkeztetésed? ezt miért nem tudjuk kiszurni előre korpuszt használva kb_search reqsoning stb?”, after a client's
+    device model was asked although the build did not depend on it (#590: support the basics). Name the kind:
+    the owner's (money, a promise to a client, risk, positioning, permission, a change of a rule): ask; a client fact:
+    ask only when the build is blocked on it, otherwise build for every answer or a setting with a default, and note the
+    fact to collect; product behaviour (devices, sizes, fields, defaults, flows): never asked, settled from the corpus
+    per company profile (#403) or designed so the answer does not matter. A block's or a document's "open question" is
+    re-triaged, never forwarded as it is. The question carries the result on a „Miért kérdés: …” / "Why asked: …" line;
+    the devkit's `ask-guard` hook reminds a session that leaves it out (advisory, never a deny).
 - **A session pauses for exactly two reasons:**
   1. a question that blocks the current work is waiting on the owner: an AskUserQuestion, or a line starting
      `NEED INPUT:`;
@@ -168,24 +178,26 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
   kontextus ugye legyen 550-ig terhelhető”): 550k is now the window, not the handoff point. The auto-clear gate and
   keep-going use the same 400k: the devkit pins no `--threshold`, so both follow the gate's default. Write `/handoff`, start
   fresh, and load it. After a compact the next turn still starts at about 119k; a fresh session starts at 57–86k.
-- **The model ladder: GLM, then Sonnet, then Opus.** Owner, 2026-11-12 (umbrella #386), verbatim: „több GLM-et
-  kellene használni és vagy Sonnetet mert nagyon fogy a token”. Subagents were 42% of the spend, nearly all on Opus.
-  - **GLM** (`set-glm -p`) does every bulk step by default: fetching, condensing, wiki and requirement drafts, scans,
-    first drafts, boilerplate code and tests.
-  - **Sonnet** checks GLM's output and does routine coding and routine reviews: `claude -p --model sonnet` or a
-    `model: "sonnet"` subagent (`"haiku"` for a pure search). A routine session may run on Sonnet.
-  - **Opus** only for design, hard debugging, security, contracts and rules, law and tax pages, owner-facing
-    decisions, and a spot check of about one in ten GLM or Sonnet results.
+- **Code runs on Opus and Sonnet, never on GLM.** Owner, 2026-12-03 (umbrella #592), verbatim: „miért használunk még
+  kodolásra GLM-et nem kapcsoltuk ki hogy opus menjen meg sonnet?”. It completes #436 (2026-11-16, verbatim: „glm csak
+  ahova tényleg jo”), and it supersedes the GLM-first ladder of #386 and the GLM coding of #360/#363 (2026-11-08 and
+  -12, verbatim: „több GLM-et kellene használni és vagy Sonnetet mert nagyon fogy a token”).
+  - **Opus:** design, hard logic, debugging, security, contracts and rules, law and tax pages, owner-facing decisions,
+    and a spot check of about one in ten Sonnet or GLM results.
+  - **Sonnet:** routine code and its tests, routine reviews, and the check of every GLM text: `claude -p --model sonnet`
+    or a `model: "sonnet"` subagent (`"haiku"` for a pure search). A routine session may run on Sonnet.
+  - **GLM** (`set-glm -p`) only for non-code bulk where it is really good: scans, fetch-and-condense, research digests,
+    first drafts of wiki or requirement text that Sonnet then checks. Never code, test code or test vectors.
   - **A verdict on GLM fails open, so a GLM GO is never final.** Owner, 2026-11-29 (umbrella #558, option (a), amending
     #477/#481): GLM writes the plan review's findings, a GLM NO-GO stands, and a GLM GO is confirmed by one Sonnet pass
     over the plan and GLM's findings before the apply (`aiplus-review` plan mode, step 7). Measured by set-core on
     2026-11-28: glm-5.3 and glm-5.3-flash said PASS on a change that could not be archived, where Opus and Sonnet said
-    FAIL.
-  - **A task group is tagged by the lowest rung that can do it.** Planning starts every group of a `tasks.md` at
-    `[glm]` and moves it up only when GLM cannot carry it: untagged (Sonnet) for routine code, `[opus]` for the Opus
-    list above. An `[opus]` group carries its reason on the line under its heading (`<!-- opus: <one line> -->`), and
-    the plan review checks it. Measured by the efficiency review of one archived change (a sibling's, 2026-11-29): 6 of 6
-    groups tagged `[opus]`, GLM 0 %, Opus 54 % of the weighted tokens.
+    FAIL. A review writes no code, so #592 leaves this as it is.
+  - **A task group is tagged by the model that codes it:** untagged (Sonnet) by default, `[opus]` for the Opus list
+    above, with its reason on the line under its heading (`<!-- opus: <one line> -->`), which the plan review checks.
+    A `[glm]` tag is retired: the apply-cycle runs such a group on Sonnet and warns. Measured by the efficiency review of
+    one archived change (a sibling's, 2026-11-29): 6 of 6 groups tagged `[opus]`, Opus 54 % of the weighted tokens, so
+    `[opus]` stays the exception.
 - **Reasoning effort is `high` by default; lower it only where that really pays.** Owner, 2026-11-08, verbatim:
   „az effortot is vegyük fel hoyg alapból mindig high de lehet érdems leterni bizonyos részeken (cdsak ahol tényleg
   érdemes)”.
@@ -194,18 +206,11 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
     triage, a rename, a re-run of a known measurement. A subagent's prompt that lowers it says why.
   - Never lowered: security review, adversarial review, design, a contract or a rule, a migration, anything that
     reaches a customer's machine or data.
-- **GLM is the default for bulk steps** (umbrella owner inbox #360, #363). Owner, 2026-11-08, verbatim: „van GLM!!!! ismét!!! … be van
-  configolva lehet használni. platform és ai-plus tudjon róla, programozás és kutatási feladatokba is be lehet vonni”.
-  - `set-glm -p "<task>"` (skill `set:glm`; `set-glm --check` first): bulk coding, test vectors, scans, research
-    digests. It spares the Claude weekly budget (#357).
-  - Default, not option. Owner, 2026-11-08 (#363), verbatim: „GLM-en nagyon sok szabad token van 80% idő és csak 3%
-    kihasználva … hajtsák a GLM-et, használjuk ki”. Every bulk step goes to GLM first: code, vectors, tests, scans,
-    research digests, first drafts. Independent jobs run as several `set-glm -p` calls in parallel.
-  - Opus stays the coder where it pays. Owner, 2026-11-08 (#360), verbatim: „opus 5.5 nagyon jó kódolásra is szóval
-    nem kellene teljesen kiejteni csak valahogy okosan kellene”. On Opus: the hard and critical parts (design,
-    contracts, tricky logic, debugging, anything where a mistake is costly), reviews, security, rules and
-    owner-facing text. GLM takes the bulk and mechanical work, and Opus checks its output.
-  - GLM output is checked like a subagent's: a command verifies it before it is used or committed.
+- **How GLM is used, where it is used** (non-code bulk only, #592; the GLM-for-everything default of #360/#363,
+  2026-11-08, is superseded).
+  - `set-glm -p "<task>"` (skill `set:glm`; `set-glm --check` first). It spares the Claude weekly budget (#357).
+    Independent jobs run as several `set-glm -p` calls in parallel.
+  - GLM output is checked like a subagent's: Sonnet or a command verifies it before it is used or committed.
   - A headless `set-glm -p` run inside a repo inherits that repo's Stop hooks, which can rewrite its report
     (measured in the meeting assistant, 2026-11-10: `set-glm --check` answered with a board push). Run it with the
     hooks off (`--settings '{"disableAllHooks":true}'`).
@@ -221,7 +226,12 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
     resume, once the agent is past any limit: 150k tokens (the notification's `subagent_tokens`), 60 tool uses, 2 hours
     or a start on an earlier day, 2 resumes. Past a limit mid-task, stop it at a clean point and start fresh.
   - State lives in files, so a restart costs only a brief, and the brief names only the files to read.
-  - A review or cold-read loop has a round cap (for example 4), then reports.
+  - A review loop has a round cap (for example 4), then reports. **A cold-read loop runs through the devkit's
+    `cold-read.mjs`** (skill `aiplus-review`, "The family cold readers"; umbrella request 2026-12-05, from its audit:
+    loops of 5, 6 and 10 rounds against a cap that lived in prose). One ledger per item, committed; the tool stops the
+    loop on PASS, when no blocking finding is left, or at round 3, and refuses a round after STOP, on unchanged text, or
+    as a "new item" for a rewrite of the same one. Only an owner's order, named with `--owner-order`, opens a further
+    round.
   - No deep nesting: the session spawns the worker, the worker spawns the readers. Final answers are short.
   - The devkit's `agent-resume-guard` hook adds this reminder to a `SendMessage` past a limit; it never blocks.
 - **Do not make a subagent wait.** Its prompt cache expires after 5 minutes, so a long wait inside it pays the
@@ -268,6 +278,13 @@ teszünk ki az oldalra … lesz magyarul”.
   catalogue, principle 14).
 - **Kept verbatim:** the client's domain words (díjbekérő, bizonylat), an existing artifact's name, and a quote of
   Hungarian text, such as the owner's words in a decision. Older Hungarian files are not rewritten.
+- **Every new identifier is English** (owner, 2026-12-04, umbrella #597, verbatim: „megint magyar nevek vannakk openspec
+  és forrásban?”, „changek nevei magyarok?”, choosing „Új nevek angolul + gate (Recommended)”): OpenSpec change names,
+  tables, columns, SQL functions, connector tools, settings and rights keys, file names, variables and functions. The
+  client's domain words stay Hungarian in person-facing text, catalogues and prose, not in a new identifier. Existing
+  identifiers, and running or archived changes, keep their names: no rename for its own sake. The family gate's
+  `english-ids` check reports a new Hungarian-looking name (warns until 2026-12-18, then blocks); a deliberate exception
+  goes in the block's `.aiplus-hu-identifiers.txt`, one per line, or carries `aiplus-allow: english-ids` on its line.
 
 ## Several developers, several machines
 

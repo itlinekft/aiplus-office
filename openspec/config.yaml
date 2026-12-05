@@ -14,6 +14,8 @@ context: |
   Language: artifacts are English. The client's domain words stay Hungarian, unsuffixed, and a quote
   of the owner or of existing Hungarian text is verbatim. Person-facing product text comes from the
   product's catalogues (C12), never from an artifact.
+  Every new identifier is English (umbrella #597): the change name, tables, columns, SQL functions,
+  connector tools, settings and rights keys, file names; existing names and running changes keep theirs.
   Never: a client name, a price or a commitment in a public repo; the banned claims of principle 15
   („anonimizált", „100%", „GDPR-tanúsított / -megfelelő / -kompatibilis", „nem megy ki adat",
   „a hangot nem mentjük").
