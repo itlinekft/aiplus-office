@@ -3,6 +3,19 @@
 Real runs on real binaries. Each entry: date, machine, versions, the exact commands, the result. A claim about the apps
 that is not here is not measured.
 
+## 2026-12-07 — Linux x64, Claude Code 2.1.337: 0.1.25 installs from the public marketplace
+
+With an empty `CLAUDE_CONFIG_DIR`:
+
+```bash
+claude plugin marketplace add itlinekft/aiplus-plugins
+claude plugin install aiplus-office@aiplus-plugins
+```
+
+- `claude plugin list`: `aiplus-office@aiplus-plugins`, version 0.1.25, enabled; the installed bundle's `--version`
+  prints `aiplus-office 0.1.25`.
+- Not measured: 0.1.25 in Claude Desktop (Windows or macOS), and the first-run app download after this install.
+
 ## 2026-11-13 — Linux x64, Node.js 25.6.1: the apps' 2026-11-12 releases, for 0.1.25
 
 Apps as `install --all` fetched them: WordCraft 0.18.1, GridCraft 0.19.1, DeckCraft 0.18.1, PdfCraft 0.21.1
