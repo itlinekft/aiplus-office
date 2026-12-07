@@ -7,3 +7,7 @@ coverage/
 .set/
 set/.work/
 .env
+# AI+ family rules are private: kept on disk for the sessions, never tracked in this public repository
+.claude/rules/aiplus-*.md
+.claude/rules/ask-after-searching.md
+.claude/rules/our-products-first.md
