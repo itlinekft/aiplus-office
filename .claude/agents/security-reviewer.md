@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Security review agent for aiplus-office. Reviews code changes for security vulnerabilities, data handling issues, and family security rules.
-model: opus
+model: sonnet
 effort: high
 tools:
   - Read

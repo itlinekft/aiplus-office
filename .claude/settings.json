@@ -11,7 +11,23 @@
     "aiplus-devkit@aiplus-devkit": true
   },
   "hooks": {
-    "UserPromptSubmit": [],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "set-hook-recall-correction",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "command -v set-hook-rule-refresh >/dev/null 2>&1 || exit 0; exec set-hook-rule-refresh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -20,6 +36,11 @@
             "type": "command",
             "command": "aiplus-hook-leakscan",
             "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "set-hook-heavy-run",
+            "timeout": 10
           }
         ]
       },
@@ -47,6 +68,11 @@
             "type": "command",
             "command": "set-hook-wait-detect",
             "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "set-hook-handback",
+            "timeout": 10
           }
         ]
       }
@@ -61,6 +87,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v set-hook-rule-refresh >/dev/null 2>&1 || exit 0; exec set-hook-rule-refresh",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -71,6 +107,16 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-arm.mjs\"",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v set-hook-post-tool >/dev/null 2>&1 || exit 0; exec set-hook-post-tool",
+            "timeout": 5
           }
         ]
       }

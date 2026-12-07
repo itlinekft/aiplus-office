@@ -44,10 +44,28 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
     per company profile (#403) or designed so the answer does not matter. A block's or a document's "open question" is
     re-triaged, never forwarded as it is. The question carries the result on a „Miért kérdés: …” / "Why asked: …" line;
     the devkit's `ask-guard` hook reminds a session that leaves it out (advisory, never a deny).
-- **A session pauses for exactly two reasons:**
+- **A session pauses for exactly three reasons:**
   1. a question that blocks the current work is waiting on the owner: an AskUserQuestion, or a line starting
      `NEED INPUT:`;
-  2. everything on its board and in its handoff is finished: a line starting `ALL DONE:`.
+  2. everything on its board and in its handoff is finished: a line starting `ALL DONE:`;
+  3. it is parked on an outside wait the handoff records (a process, a fleet engagement, a bus notice, a booked test
+     machine): a line starting `WAITING ON:`.
+
+  **A wait is declared only after a command in this turn showed it still open, and the line names that command and
+  the wait's id** (`set-fleet-ask --list` or the engagement id, `ps -p <pid>`, the booking). A wait carried in a
+  handoff or a summary is a lead to check, not a source ("Verify before claiming" below). Measured 2026-12-05 in the
+  business block: a seat reloaded by the warm-idle clear wrote `WAITING ON:` for a fleet engagement that had been
+  answered almost two hours earlier; the answer was already read before the clear, so the inbox showed nothing, and the
+  seat idled until the owner asked. The keep-going hook (devkit 0.28.2) measures a named engagement id or pid and sends
+  a `WAITING ON:` whose wait is over back once.
+
+  **A parked session is not woken for progress.** Owner, 2026-12-06 (in the base's session, on a session parked on
+  `WAITING ON`), verbatim: „itt megint waiting on és ujramelegítés”. Measured there: four wakes in six minutes re-read
+  1.76 M tokens of context to write four status lines. A session that starts or briefs a worker says in the brief:
+  progress and milestones go with `--quiet` (`sac send --quiet`, `set-fleet-ask --fact --quiet`: read at the next
+  inbox, they wake nobody); only a blocker, a question or the final report is sent so that it wakes, addressed to the
+  seat. A session parked on `WAITING ON` writes no status for a fact that changes nothing it must do: it reads it and
+  re-arms the wait in the same short turn, and reports once, when the wait ends.
 
   **A blocker only the owner can lift is a question, never an ALL DONE line** (set-core B-278, measured 2026-11-29: a
   desk listed "6 active changes against a limit of 5" under `ALL DONE:`, and the question relay never saw it). A WIP
@@ -67,8 +85,9 @@ Owner, 2026-10-09 and 2026-10-10 (meeting assistant, its D-026):
   the base's session: „ezeket ki tudod szedni? ai+ rendszer szinten sehol se legyen? gondolok hook vagy mas kapu”,
   choosing "normal git work: no stops"). The plugin's bash-guard asks for no commit, push or tag push, in any form. It
   asks only for what cannot be undone: a force push or a deleted remote ref, `reset --hard`, `clean -f`, a whole-tree
-  checkout or restore, `stash drop`, `branch -D`, a history rewrite, a gate skip (`--no-verify`, `core.hooksPath`), a
-  publish. Discarding work in a throwaway clone is not asked (owner, 2026-12-01, in the Studio: „mindig megállnak
+  checkout or restore, `stash clear`, `branch -D`, a history rewrite, a gate skip (`--no-verify`, `core.hooksPath`), a
+  publish. `stash drop` is not asked (owner, 2026-12-06, on a stopped lane: „felesleges ez a gate ami megfogta gyakran van
+  ilyen nem? stash drop”): git prints the dropped commit's hash, and `git stash apply <hash>` brings it back. Discarding work in a throwaway clone is not asked (owner, 2026-12-01, in the Studio: „mindig megállnak
   jogosultságot kérni nem kellene”): `reset --hard`, `clean -f` or a discarding checkout, restore or switch in a repo
   whose top level and git dir both sit in `~/.cache`, the temp folder or a session scratchpad, not a registered project,
   named by `git -C`, the session's directory or a plain `cd <dir> &&` chain. A GitHub release created or uploaded to a repo the umbrella's `docs/projects.json` records private is not
@@ -121,6 +140,18 @@ legyen alapmukodes resze”.
   `docs/waveboard/tasks/<item-id>.md` with a `## Sources` section (decision, plan, dictation, code path) and numbered
   boxes, set as `{"type":"openspec-tasks","path":…}`. An item written from context gets its task file in the same
   turn. Measured in the Studio on 2026-11-11: 47 of 62 open items had nothing to tick.
+- **A box is ticked only by passing evidence.** Owner, 2026-12-06 (in the Studio, its S-304, asked for the family the
+  same night), verbatim: „tanuljunk a hibából máshol máskor ne forduljon elő”, „igen, mert mások is bele fognak esni”.
+  Measured there: a port went live on a company's domain without the old site's design. The box that held its screenshot
+  diff was ticked, its evidence saying "Screenshot diff not done: the switch replaced it", and the live site ran broken
+  for hours until the owner saw it.
+  - "Not done", "skipped" or "not measured" under a ticked box is a defect: the box stays open. A box whose work moved
+    elsewhere says where, in the family's form `Moved, not done → <item>` (or `retired by <change>`), or cites the
+    owner's OK.
+  - **A decision that removes a stage moves that stage's checks on, never deletes them.** The item or brief it reshapes
+    says, check by check, where each one went.
+  - The family gate's `false-tick` check reads every box a commit ticks or rewords in a `tasks.md` or a board task file
+    (warns until 2026-12-20, then blocks; `kit/gate/README.md` in the base).
 - **A finished OpenSpec change is archived, not left open.** Owner, 2026-12-01 (in the Studio, its S-267), verbatim:
   „írjuk be szabályba ai-platform hogy openspec archiválások kellenek fejlesztés után és/vagy tesztelés után de kell
   mert felhalmozódtak most is a nyitott openspecek”. Measured in the Studio that day: 10 changes in flight against the
@@ -166,6 +197,15 @@ Adopt list item 11 of the consolidation plan (owner inbox #334), from the family
 - **A wrong claim is corrected where it went.** If it reached the bus, the CHANGELOG or another session, put the
   correction there too, not only in the file. Measured 2026-11-08: a repo's visibility was announced from memory,
   wrongly, and had to be corrected on the bus and in the CHANGELOG (the base, c1a5942).
+- **A port or a switch of something people see is proven by pictures, not status codes.** Same incident and owner words
+  as "A box is ticked only by passing evidence" above. A site, a console, a page or an artifact that moves to a new
+  core, a new host or a new domain goes live only after a full-page visual diff of every page, at desktop and mobile
+  width (1440 and 390 px), old against new. Each page that differs is fixed, or named with the owner's OK. HTTP status,
+  canonical, sitemap and form checks are extra checks; they cannot see a lost design.
+  - **A port moves the design as a whole:** tokens and brand colours, fonts, the logo or wordmark, the section and
+    layout config, the renderers, the global styles, the footer. Its brief lists each with its source file.
+  - The tool until the family carries one: the Studio's `visual-diff` (two origins, the sitemap, both widths, a pixel
+    diff, an HTML report, a non-zero exit on a difference) once it lands there, or the same by hand with Playwright.
 
 ## Spend context where it pays
 
@@ -178,6 +218,21 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
   kontextus ugye legyen 550-ig terhelhető”): 550k is now the window, not the handoff point. The auto-clear gate and
   keep-going use the same 400k: the devkit pins no `--threshold`, so both follow the gate's default. Write `/handoff`, start
   fresh, and load it. After a compact the next turn still starts at about 119k; a fresh session starts at 57–86k.
+- **Fable stands in Opus's place.** Owner, 2026-12-06 (a dictation in the base's session, after a restart the weekly
+  budget forced), verbatim: „nagyon fogy a keretünk, viszont a Fable-ből még van bőven”, „azt a döntést hozzuk, hogy az
+  Opus helyett most Fable-t használunk. Fable-t high, illetve medium szinten, azokra a feladatokra, amikre eddig Opus-t
+  használtunk a fejlesztésben”. Wherever a rule here, a skill, an agent brief or a task tag says Opus, the work runs on
+  Fable: effort `high`, `medium` for routine work. The `[opus]` tag and the "Opus list" keep their names and mean the
+  strong tier. The apply-cycle runs that tier on Fable (`strongModel` in `.aiplus/apply.json` sets one block back), the
+  devkit's `model: opus` reviewers are `model: fable`, and a session or subagent that used to start on Opus starts with
+  `model: "fable"`. Sonnet and GLM keep their work. The owner said „most”: it holds until he says otherwise.
+  - **Narrowed the same day** (owner, 2026-12-06 ~15:20-16:10, relayed by set-core; the weekly limit was 39% used 21 h
+    after the reset), verbatim: „betettem sonnet 5.5 medium defaultba”, „közben folyamatosan fogy a token”. The
+    default is Sonnet 5.5 medium. **A starter (worker, lane, desk, session) names no model**, so the default applies;
+    naming `fable` or `opus` there overrides it and is the defect measured that day. Fable is for ONE piece of work a
+    person or a desk marks as hard, as a subagent, never a session default. A running Fable worker finishes its item
+    and is restarted without a model. The reviewer agents that are `model: fable` and an `[opus]` task group are such
+    marked pieces and stay. GLM coding stays closed here (#592) unless the owner reopens it for this base.
 - **Code runs on Opus and Sonnet, never on GLM.** Owner, 2026-12-03 (umbrella #592), verbatim: „miért használunk még
   kodolásra GLM-et nem kapcsoltuk ki hogy opus menjen meg sonnet?”. It completes #436 (2026-11-16, verbatim: „glm csak
   ahova tényleg jo”), and it supersedes the GLM-first ladder of #386 and the GLM coding of #360/#363 (2026-11-08 and
@@ -223,8 +278,12 @@ Measured over the family's sessions, 2026-10-25 to 11-08 (survey in the base's C
   made family-wide), verbatim: „legyen rendszer hogy újra induljon egy idő után”, „mert ez eszi a tokent!!!”. Measured
   there: one agent resumed about ten times over two days reached 547k tokens and 98 tool uses.
   - A background agent does one task. The next step goes to a **new agent with a written brief**, not a `SendMessage`
-    resume, once the agent is past any limit: 150k tokens (the notification's `subagent_tokens`), 60 tool uses, 2 hours
-    or a start on an earlier day, 2 resumes. Past a limit mid-task, stop it at a clean point and start fresh.
+    resume, once the agent is past any limit: 2 resumes, 2 hours or a start on an earlier day (these carry the resume cost
+    this rule was written for), or 300k tokens of context (the notification's `subagent_tokens`) / 120 tool uses. Owner,
+    2026-12-06, on a worker stopped at 150k: „150k tokent.... ezt nem gondolod komolyan?”. Measured by set-core over 289
+    subagents of 48 h: `subagent_tokens` is the worker's context at its last call, a subagent starts at a median 55k, and 71 %
+    of the workers with 20+ tool uses ended above 150k. Tokens and tool uses alone never stop a worker that was never
+    resumed: it finishes its task; they only advise a fresh agent for the NEXT step.
   - State lives in files, so a restart costs only a brief, and the brief names only the files to read.
   - A review loop has a round cap (for example 4), then reports. **A cold-read loop runs through the devkit's
     `cold-read.mjs`** (skill `aiplus-review`, "The family cold readers"; umbrella request 2026-12-05, from its audit:
