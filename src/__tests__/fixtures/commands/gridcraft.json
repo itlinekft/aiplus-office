@@ -1,8 +1,10 @@
 {
  "app": "gridcraft",
- "version": "0.19.1",
+ "version": "0.20.0",
  "list": "gridcraft-cli commands --json",
  "commandIds": [
+  "analysis.addSparklines",
+  "analysis.addTotal",
   "app.commands",
   "arrange.align",
   "arrange.bringForward",
@@ -29,6 +31,7 @@
   "chart.quickLayout",
   "chart.selectData",
   "chart.set",
+  "chart.setValuesRange",
   "chart.shapeFill",
   "chart.shapeOutline",
   "chart.switchRowColumn",
@@ -78,6 +81,7 @@
   "data.ungroup",
   "data.validate",
   "data.validation",
+  "data.validationList",
   "document.inspect",
   "draw.eraser",
   "draw.inkToShape",
@@ -241,6 +245,7 @@
   "insert.symbol",
   "insert.table",
   "insert.textBox",
+  "insert.wordArt",
   "link.open",
   "macro.check",
   "macro.debug",
@@ -387,7 +392,8 @@
   "view.zoomToSelection",
   "window.activate",
   "window.close",
-  "window.list"
+  "window.list",
+  "wordArt.set"
  ],
  "mcpTools": [
   "create_table",

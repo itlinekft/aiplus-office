@@ -3,6 +3,38 @@
 Real runs on real binaries. Each entry: date, machine, versions, the exact commands, the result. A claim about the apps
 that is not here is not measured.
 
+## 2026-12-09 — Linux x64, Node.js 25.6.1: the apps' December releases, for 0.1.26
+
+Apps as `install --all` fetched them: WordCraft 0.21.0, GridCraft 0.20.0, DeckCraft 0.20.0, PdfCraft 0.23.2
+(`itlinekft/wordcraft` latest is still 0.12.0-hu.3).
+
+- **The bundled MCP manifest re-read** (`node --import tsx scripts/mcp-manifest.mjs`): 19, 22, 25, 17 tools. WordCraft
+  added `agent_folders`, gave `click` the arguments `button`, `ctrl`, `alt`, `command` and `key` the arguments `ctrl`,
+  `command`, and reworded `inspect_document`; GridCraft's `insert_chart` added the `stacked100Markers` variant; PdfCraft
+  reworded `doc_open`; DeckCraft unchanged; instructions unchanged.
+- **Command fixtures re-recorded:** 685, 391, 331 and 217 command ids; none removed.
+- **The new tool through the module's server** (`aiplus-office mcp --root <dir>`, a stdio script): `tools/list` 82
+  tools; `word_agent_folders` answered with `read_folder` and `write_folder` both the `--root` folder, so the
+  confinement holds.
+- **Offline suite** (`npm run typecheck && npx vitest run`): 453 passed, 41 skipped (21 files).
+- **Real binaries:** `AIPLUS_OFFICE_E2E=1 npx vitest run` → 487 passed, 7 skipped (21 files); every skill recipe
+  runs and verifies. Both suites ran through the machine's heavy-run runner, which needs `VITEST_MIN_FORKS=1` beside
+  its own fork limit (without it Vitest 2.1.9 stops with "minThreads and maxThreads must not conflict" and runs no
+  test).
+- **Stock WordCraft 0.21.0 and Hungarian, measured again.** Five invented office sentences (`minta.md`), the
+  LibreOffice hu_HU dictionary at the module's pinned commit given through `WORDCRAFT_DICTIONARIES`, then
+  `wordcraft-cli run --file minta.md --cmd select.all --cmd 'review.language={"lang":"hu-HU"}' --cmd review.issues
+  --print`; the reference is `hunspell -d hu_HU -l` (1.7.6) on the same file, which rejects 3 words.
+  - marked rightly: `szálítás`, `határídőre`;
+  - **10 false alarms** on words the Hunspell command line accepts: `Kft` twice, `ben` of `Kft.-ben`, `os` of
+    `27%-os`, `ában` of `§-ában`, `C-on`, `forgalmiadó-hiány`, `leltárértékelési`, `nyugdíjbiztosítási`, `díjbekérőt`;
+  - missed: `műanyagcső` (a two-words-of-their-own compound) and `a ÁFA` (no Hungarian grammar).
+  Stock 0.18.1 from the cache marks the same 12 on the same file, so nothing changed for Hungarian between the two.
+  The Hungarian module of storytold/wordcraft#2385/#2070 is not in the vendor's shared proofing library (read with
+  `gh` the same day: its `crates/proof/src` has no Hungarian folder, and neither pull request was retargeted there),
+  so the build with Hungarian proofing stays the better checker for office text, nine minor versions behind.
+- Not measured: 0.1.26 in Claude Desktop (Windows or macOS); the December apps on Windows and macOS.
+
 ## 2026-12-07 — Linux x64, Claude Code 2.1.337: 0.1.25 installs from the public marketplace
 
 With an empty `CLAUDE_CONFIG_DIR`:

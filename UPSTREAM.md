@@ -5,6 +5,7 @@
 | Source | an MIT-licensed package, reused with its author's permission; ITLine keeps the exact source and commit on record |
 | Licence | MIT, Copyright (c) 2026 Robert Csakany: kept in LICENSE and NOTICE |
 | Read | 2026-10-24 |
+| Compared again | 2026-12-09, at the upstream release of 2026-12-05: six commits touched the package since the recorded one. One applies here and is not ported yet: its `mcp-register.ts` strips one leading UTF-8 BOM from the MCP file before parsing (with two tests). The rest change apps not taken (web-build versions in `registry.ts`), the upstream agent's skill and the package version. |
 
 Only that one package was taken; nothing else of its repository.
 

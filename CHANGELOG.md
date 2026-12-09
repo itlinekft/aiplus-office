@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.26 — 2026-12-09
+
+- **The apps' December releases.** The bundled tool lists come from WordCraft 0.21.0, GridCraft 0.20.0, DeckCraft
+  0.20.0 and PdfCraft 0.23.2. WordCraft has a new `word_agent_folders` tool (the folders the app opens and saves
+  files in for an agent), and its `word_click` (`button`, `ctrl`, `alt`, `command`) and `word_key` (`ctrl`, `command`)
+  take new arguments; GridCraft's `grid_insert_chart` knows the `stacked100Markers` chart variant. The connector accepts
+  them before the app has started. On Windows x64 and macOS, WordCraft still comes from the build with Hungarian spell
+  checking (0.12.0-hu.3): stock WordCraft 0.21.0 checks Hungarian no better than 0.18.1 did (`docs/MEASURED.md`).
+
 ## 0.1.25 — 2026-11-13
 
 - **The apps' 2026-11-12 releases.** The bundled tool lists come from WordCraft 0.18.1, GridCraft 0.19.1, DeckCraft

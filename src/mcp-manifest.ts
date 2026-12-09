@@ -7,7 +7,7 @@ import type { McpManifest } from "./mcp-hub.js";
 
 export const MCP_MANIFEST: McpManifest = {
  "wordcraft": {
-  "version": "0.18.1",
+  "version": "0.21.0",
   "instructions": "WordCraft is a word processor (a Microsoft Word clone). Every action is a command: find ids and parameters with list_commands and run them with execute (or several with batch). Positions are {story:\"body\", path:[block,(row,cell,block)...], off:byteOffset}. Typical flow: new_document → type_text \"Hello\" → execute text.newParagraph → execute para.style {style:\"Heading 1\"} → select_text {text:\"Hello\"} → execute format.bold → inspect_document to verify → render_page to look at the result → save {path:\"out.docx\"}. Several documents can be open: new_document and open_document open another one and make it active; list_documents gives their ids, and `doc` on execute, batch and the other document tools works on one without switching. Backend: headless session (no window). Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft",
   "tools": [
    {
@@ -309,7 +309,7 @@ export const MCP_MANIFEST: McpManifest = {
      "readOnlyHint": true,
      "title": "Inspect document"
     },
-    "description": "Structure: blocks with text, styles, formatting runs, lists, tables, sections, parts, selection, pages.",
+    "description": "Structure: blocks with text, styles, formatting runs, lists, tables (positions and len count UTF-8 bytes, and count each object in a paragraph, such as a bookmark end or a field, as one 3-byte placeholder; a paragraph's text has no placeholders, only the text an object shows, such as a field's result: each entry in objects has off, its position, and textAt and textLen, the place and length in text of what it shows, so text after it starts at position off + 3), sections, parts (headers, footers, notes: their text and fields; a field with perPage true, such as PAGE, NUMPAGES or STYLEREF, shows its own value on each page, so its stored result is not what every page shows: render_page shows it; fieldsTruncated means a part has more than the 200 fields listed; a range field's result, such as a TOC's, is cut at 2000 characters, with resultTruncated), selection, pages.",
     "inputSchema": {
      "properties": {
       "doc": {
@@ -407,12 +407,25 @@ export const MCP_MANIFEST: McpManifest = {
     "description": "Click at window coordinates (desktop app only).",
     "inputSchema": {
      "properties": {
+      "alt": {
+       "type": "boolean"
+      },
+      "button": {
+       "description": "left (default) or right",
+       "type": "string"
+      },
       "cmd": {
+       "type": "boolean"
+      },
+      "command": {
        "type": "boolean"
       },
       "count": {
        "description": "1-3 clicks",
        "type": "number"
+      },
+      "ctrl": {
+       "type": "boolean"
       },
       "shift": {
        "type": "boolean"
@@ -450,6 +463,12 @@ export const MCP_MANIFEST: McpManifest = {
       "cmd": {
        "type": "boolean"
       },
+      "command": {
+       "type": "boolean"
+      },
+      "ctrl": {
+       "type": "boolean"
+      },
       "key": {
        "description": "Key name",
        "type": "string"
@@ -480,11 +499,26 @@ export const MCP_MANIFEST: McpManifest = {
     },
     "name": "ui_inspect",
     "title": "Inspect UI"
+   },
+   {
+    "annotations": {
+     "openWorldHint": false,
+     "readOnlyHint": true,
+     "title": "Agent folders"
+    },
+    "description": "Where this app opens and saves files for agents. Put files the app should open in read_folder (or a folder below it) and find what it saves in write_folder. Both are usually the app's agent folder in Documents/ArtCraft/Agents; the person may have set others. null means the app has no such folder now.",
+    "inputSchema": {
+     "properties": {},
+     "required": [],
+     "type": "object"
+    },
+    "name": "agent_folders",
+    "title": "Agent folders"
    }
   ]
  },
  "gridcraft": {
-  "version": "0.19.1",
+  "version": "0.20.0",
   "instructions": "GridCraft is a spreadsheet app (an Excel clone). Cells use A1 notation (\"B2\", \"A1:D10\", \"Sheet2!A1:B3\"). Every action is a command: find ids and parameters with list_commands and run any of them with execute_command. Convenience tools cover the common flow: write_range / set_cell to enter values and formulas (strings starting with = are formulas), read_range / get_cell to read computed values back, format_range, create_table, insert_chart, sort_range, filter, evaluate_formula (try a formula without changing the sheet), undo / redo, open_workbook / save_workbook. inspect_workbook summarizes sheets, used ranges, tables, charts and names. list_functions lists the worksheet functions. Backend: headless (in-process engine, no window).",
   "tools": [
    {
@@ -1021,7 +1055,8 @@ export const MCP_MANIFEST: McpManifest = {
         "clustered",
         "stacked",
         "stacked100",
-        "markers"
+        "markers",
+        "stacked100Markers"
        ],
        "type": "string"
       },
@@ -1447,7 +1482,7 @@ export const MCP_MANIFEST: McpManifest = {
   ]
  },
  "deckcraft": {
-  "version": "0.18.1",
+  "version": "0.20.0",
   "instructions": "DeckCraft is a presentation app (a PowerPoint clone). Coordinates are points on the current slide (y down; the default 16:9 slide is 960×540). Every action is a command: find ids and parameters with list_commands and run them with run_command (or several with batch). Typical flow: new_presentation → add_slide {layout:\"titleAndContent\", title, body} → add_shape / add_text_box / insert_picture / insert_chart → inspect_slide to read back ids, boxes and text → render_slide to look at the result. Shape ids are looked up on the current slide. An inserted shape is selected; run_command edit.select {ids:[…]} selects others. format.* acts on the selected text or shapes; shape.fill, shape.line and the other shape commands whose parameters list `ids` act on those shapes, else on the selected ones. Save with save_presentation (.deckcraft or .pptx). Backend: headless (in-process engine; no window). Community: https://discord.gg/artcraft (Discord), https://getartcraft.com/apps/deckcraft (app page), https://github.com/storytold/deckcraft (source). The `app.links` command returns these links.",
   "tools": [
    {
@@ -2405,7 +2440,7 @@ export const MCP_MANIFEST: McpManifest = {
   ]
  },
  "pdfcraft": {
-  "version": "0.21.1",
+  "version": "0.23.2",
   "instructions": "PdfCraft edits PDFs. Open a file with doc_open to get a document id, then inspect (doc_info, text_extract, text_find, page_render) or edit it (page_*, doc_set_info). Edits are undoable (edit_undo) and stay in memory until doc_save. Page numbers are 1-based. Open documents are also resources: pdfcraft://doc/{doc}/info, /text, /page/{page}/text and /page/{page}/image. command_list discovers command ids and tool schemas; command_run executes one, command_batch runs several. doc_inspect returns open document state; render_preview returns a bounded PNG. Only a core set of tools is listed. Every other tool is still available: find it with tool_search (optional query and category, or name for its full input schema) and run it with tool_call.",
   "tools": [
    {
@@ -2416,7 +2451,7 @@ export const MCP_MANIFEST: McpManifest = {
      "readOnlyHint": false,
      "title": "Open a PDF"
     },
-    "description": "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is.",
+    "description": "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is. `warnings` lists the errors of the form's scripts on open, including the messages that they were stopped or turned off.",
     "inputSchema": {
      "additionalProperties": false,
      "properties": {
